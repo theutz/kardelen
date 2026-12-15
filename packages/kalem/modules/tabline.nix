@@ -1,6 +1,6 @@
 {lib, ...}: {
   vim = {
-    optPlugins = ["bufdelete-nvim"];
+    startPlugins = ["bufdelete-nvim"];
     tabline.nvimBufferline = {
       enable = true;
 

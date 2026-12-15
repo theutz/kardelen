@@ -10,6 +10,8 @@
         nushell
         flake-edit
         zmx
+        jujutsu
+        jjui
         pkgs.local.kocaeli
         pkgs.local.theutz
         pkgs.local."theutz@kocaeli"

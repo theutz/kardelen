@@ -1,5 +1,0 @@
---watch=modules/hosts/kocaeli/users/theutz
---watch=flake.nix
---watch=flake.lock
---
-nu -c 'jj status --no-pager; nh home switch -b backup'
