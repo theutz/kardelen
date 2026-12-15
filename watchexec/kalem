@@ -1,0 +1,5 @@
+--watch=modules/kalem
+--watch=flake.nix
+--watch=flake.lock
+--
+nu -c 'jj status --no-pager; rom build .#kalem'
