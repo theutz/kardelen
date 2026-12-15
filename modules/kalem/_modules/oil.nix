@@ -1,7 +1,13 @@
 {
-  config.vim.utility.oil-nvim.enable = true;
+  lib,
+  config,
+  ...
+}:
+lib.mkIf (!config.vim.utility.yazi-nvim.enable)
+{
+  vim.utility.oil-nvim.enable = true;
 
-  config.vim.keymaps = [
+  vim.keymaps = [
     {
       key = "<leader>e";
       action = "<cmd>Oil<cr>";

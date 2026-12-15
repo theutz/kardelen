@@ -1,10 +1,20 @@
 {pkgs, ...}: {
-  config.vim.utility.snacks-nvim.enable = true;
-  config.vim.utility.snacks-nvim.setupOpts.picker.enabled = true;
+  vim.utility.snacks-nvim = {
+    enable = true;
+    setupOpts = {
+      picker = {
+        enabled = true;
+        win.input.wo.virtualedit = "all";
+      };
+    };
+  };
 
-  config.vim.extraPackages = with pkgs; [ripgrep];
+  vim.extraPackages = with pkgs; [
+    ripgrep
+    fd
+  ];
 
-  config.vim.keymaps = [
+  vim.keymaps = [
     {
       key = "<leader><space>";
       desc = "Smart Find Files";
@@ -23,9 +33,7 @@
       action =
         # lua
         ''
-          function ()
-                  Snacks.picker.grep()
-          end
+          function () Snacks.picker.grep() end
         '';
       mode = ["n"];
     }
@@ -37,9 +45,7 @@
       action =
         # lua
         ''
-          function ()
-                  Snacks.picker.buffers()
-          end
+          function () Snacks.picker.buffers() end
         '';
     }
   ];

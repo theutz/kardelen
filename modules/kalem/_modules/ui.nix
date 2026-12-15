@@ -1,8 +1,13 @@
 {
-  config.vim.ui.noice.enable = true;
-  config.vim.ui.modes-nvim.enable = true;
-  config.vim.ui.colorizer.enable = true;
-  config.vim.ui.dropbar-nvim.enable = true;
-  config.vim.ui.nvim-highlight-colors.enable = true;
-  config.vim.ui.smartcolumn.enable = true;
+  vim.ui.noice.enable = true;
+
+  vim.ui.modes-nvim.enable = false;
+
+  vim.ui.colorizer.enable = true;
+
+  vim.ui.dropbar-nvim.enable = true;
+
+  vim.ui.nvim-highlight-colors.enable = true;
+
+  vim.ui.smartcolumn.enable = true;
 }
