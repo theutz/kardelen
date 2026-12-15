@@ -1,0 +1,5 @@
+--watch=modules/hosts/kocaeli
+--watch=flake.nix
+--watch=flake.lock
+--
+nu -c 'jj status --no-pager; nh darwin build -H kocaeli .'
