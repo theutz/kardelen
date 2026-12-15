@@ -24,6 +24,12 @@
     jjui-nvim.url = "github:HotThoughts/jjui.nvim";
     jjui-nvim.flake = false;
     home-manager.url = "github:nix-community/home-manager";
+    home-manager.inputs.nixpkgs.follows = "nixpkgs";
     determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
+    determinate.inputs.nixpkgs.follows = "nixpkgs";
+    determinate.inputs.nix.inputs.flake-parts.follows = "flake-parts";
+    determinate.inputs.nix.inputs.nixpkgs.follows = "nixpkgs";
+    nix-index-database.url = "github:nix-community/nix-index-database";
+    nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
   };
 }
