@@ -9,6 +9,10 @@
         watchexec
         nushell
         flake-edit
+        zmx
+        pkgs.local.kocaeli
+        pkgs.local.theutz
+        pkgs.local."theutz@kocaeli"
       ];
     };
   };
