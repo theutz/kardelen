@@ -1,13 +1,15 @@
 {
   writeShellApplication,
   nh,
+  jujutsu,
 }:
 writeShellApplication {
   name = "kocaeli";
-  runtimeInputs = [nh];
+  runtimeInputs = [nh jujutsu];
   text =
     # bash
     ''
+      jj status --no-pager
       nh darwin switch -H kocaeli
     '';
 }
