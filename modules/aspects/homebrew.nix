@@ -10,6 +10,7 @@
         enable = true;
         onActivation = {
           # extraFlags = ["--verbose"];
+          cleanup = "zap";
         };
 
         taps = [
@@ -51,7 +52,6 @@
           "php"
           "composer"
           "dark-mode"
-          "direnv"
           "doggo"
           "dotnet"
           "fd"
