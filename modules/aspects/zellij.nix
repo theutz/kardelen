@@ -4,7 +4,7 @@
   ...
 }: {
   den.aspects.zellij = {
-    homeManager = {
+    homeManager = {pkgs, ...}: {
       programs.zellij = {
         enable = true;
 
@@ -20,11 +20,17 @@
             line_height = 1.1;
           };
           ui.pane_frames.rounded_corners = true;
+          default_shell = lib.getExe pkgs.nushell;
         };
 
         themes =
           ["rose-pine" "rose-pine-dawn"]
-          |> map (name: lib.nameValuePair name (inputs.rose-pine-zellij.outPath + "/dist/${name}.kdl"))
+          |> map (name:
+            lib.nameValuePair name (
+              (inputs.rose-pine-zellij.outPath
+                + "/dist/${name}.kdl")
+              |> builtins.readFile
+            ))
           |> lib.listToAttrs;
       };
     };

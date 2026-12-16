@@ -10,6 +10,6 @@ writeShellApplication {
     # bash
     ''
       jj status --no-pager
-      nh darwin switch -H kocaeli
+      nh darwin switch -H kocaeli --ask
     '';
 }
