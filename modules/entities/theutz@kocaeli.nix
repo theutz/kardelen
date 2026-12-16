@@ -1,29 +1,16 @@
 {
   inputs,
   withSystem,
+  lib,
+  den,
   ...
 }: let
-  theutz = rec {
-    username = "theutz";
-    homeDirectory = "/Users/${username}";
-  };
-
-  module = {
-    config,
-    pkgs,
-    ...
-  }: {
+  module = {pkgs, ...}: {
     imports = [inputs.nix-index-database.homeModules.default];
 
     programs.nix-index-database = {
       comma.enable = true;
     };
-
-    home =
-      theutz
-      // {
-        stateVersion = "26.11";
-      };
 
     xdg.enable = true;
 
@@ -63,18 +50,31 @@
     programs.yazi.enable = true;
   };
 in {
-  flake = {
-    darwinModules."theutz@kocaeli" = {
-      users.users.theutz = {
-        home = theutz.homeDirectory;
-        name = theutz.username;
-      };
-    };
+  den.homes."theutz@kocaeli" = {
+    system = "aarch64-darwin";
+    includes = [
+      den.aspects.zellij
+    ];
+  };
 
-    homeConfigurations."theutz@kocaeli" = withSystem "aarch64-darwin" ({pkgs, ...}:
-      inputs.home-manager.lib.homeManagerConfiguration {
-        inherit pkgs;
-        modules = [module];
-      });
+  den.aspects."theutz@kocaeli" = {
+    homeManager = {
+      imports = [module];
+    };
+  };
+
+  flake = {
+    # darwinModules."theutz@kocaeli" = {
+    #   users.users.theutz = {
+    #     home = theutz.homeDirectory;
+    #     name = theutz.username;
+    #   };
+    # };
+    #
+    # homeConfigurations."theutz@kocaeli" = withSystem "aarch64-darwin" ({pkgs, ...}:
+    #   inputs.home-manager.lib.homeManagerConfiguration {
+    #     inherit pkgs;
+    #     modules = [module];
+    #   });
   };
 }

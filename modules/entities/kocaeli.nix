@@ -1,12 +1,16 @@
 {
+  den,
   inputs,
   config,
   withSystem,
   ...
 }: let
-  module = {pkgs, ...}: {
+  module = {
+    pkgs,
+    self',
+    ...
+  }: {
     imports = [
-      config.flake.darwinModules."theutz@kocaeli"
       inputs.determinate.darwinModules.default
     ];
 
@@ -36,9 +40,8 @@
 
     environment = {
       systemPackages = with pkgs; [
-        nh
         zellij
-        pkgs.local.kalem
+        self'.packages.kalem
       ];
 
       shells = [
@@ -46,15 +49,29 @@
         pkgs.zsh
       ];
     };
-    system = {
-      primaryUser = "theutz";
-      stateVersion = 7;
-    };
   };
 in {
-  flake.darwinConfigurations.kocaeli = withSystem "aarch64-darwin" ({pkgs, ...}:
-    inputs.nix-darwin.lib.darwinSystem {
-      modules = [module];
-      specialArgs = {inherit inputs pkgs;};
-    });
+  den.hosts.kocaeli = {
+    includes = [
+      den.batteries.define-user
+      den.batteries.flake-scope
+      den.batteries.hostname
+      den.batteries.self'
+      den.batteries.inputs'
+      den.aspects.nh
+    ];
+
+    users.theutz = {
+      classes = ["user"];
+      includes = [den.batteries.primary-user];
+    };
+
+    system = "aarch64-darwin";
+
+    aspect = {
+      darwin = {
+        imports = [module];
+      };
+    };
+  };
 }

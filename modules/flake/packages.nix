@@ -12,6 +12,6 @@
         (final: prev: {local = config.packages;})
       ];
     };
-    pkgsDirectory = ../packages;
+    pkgsDirectory = ../../packages;
   };
 }

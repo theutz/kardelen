@@ -31,5 +31,9 @@
     determinate.inputs.nix.inputs.nixpkgs.follows = "nixpkgs";
     nix-index-database.url = "github:nix-community/nix-index-database";
     nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
+    rose-pine-zellij.url = "github:rose-pine/zellij";
+    rose-pine-zellij.flake = false;
+    den.url = "github:denful/den";
+    darwin.url = "github:nix-darwin/nix-darwin";
   };
 }
