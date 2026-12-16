@@ -34,10 +34,6 @@
 
     nix.enable = false; # using determinate nix
 
-    homebrew = {
-      enable = true;
-    };
-
     environment = {
       systemPackages = with pkgs; [
         zellij
@@ -59,6 +55,8 @@ in {
       den.batteries.self'
       den.batteries.inputs'
       den.aspects.nh
+      den.aspects.homebrew
+      den.aspects.git
     ];
 
     users.theutz = {
