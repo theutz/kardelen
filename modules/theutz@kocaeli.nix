@@ -15,6 +15,8 @@
       den.aspects.jankyborders
       den.aspects.aerospace
       den.aspects.starship
+      den.aspects.git
+      den.aspects.jujutsu
     ];
   };
 }

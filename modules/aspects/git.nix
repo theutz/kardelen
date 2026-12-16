@@ -5,5 +5,11 @@
         pkgs.gitFull
       ];
     };
+
+    homeManager = {
+      programs.git = {
+        enable = true;
+      };
+    };
   };
 }

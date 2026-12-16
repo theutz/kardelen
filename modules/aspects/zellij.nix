@@ -5,6 +5,10 @@
 }: {
   den.aspects.zellij = {
     homeManager = {pkgs, ...}: {
+      home.shellAliases = {
+        zj = "zellij";
+      };
+
       programs.zellij = {
         enable = true;
 

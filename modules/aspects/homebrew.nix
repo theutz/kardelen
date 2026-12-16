@@ -1,7 +1,7 @@
-{
+{lib, ...}: {
   den.aspects.homebrew = {
     darwin = {
-      environment.systemPath = [
+      environment.systemPath = lib.mkAfter [
         "/opt/homebrew/bin"
         "/opt/homebrew/sbin"
       ];
@@ -31,10 +31,6 @@
             trusted = true;
           }
           {
-            name = "raine/draftmux";
-            trusted = true;
-          }
-          {
             name = "rose-pine/tap";
             trusted = true;
           }
@@ -58,13 +54,10 @@
           "fish"
           "fzf"
           "gh"
-          "git"
           "glow"
           "go"
           "hivemind"
           "hut"
-          "jj"
-          "jjui"
           "jq"
           "just"
           "lazydocker"
@@ -72,7 +65,6 @@
           "python@3.15"
           "linode-cli"
           "mtr"
-          "neovim"
           "node"
           "opentofu"
           "overmind"
@@ -85,8 +77,6 @@
           "sevenzip"
           "sops"
           "spotify_player"
-          "starship"
-          "stow"
           "tealdeer"
           "tree-sitter-cli"
           "tuicr"
@@ -94,10 +84,8 @@
           "unzip"
           "vivid"
           "wget"
-          "yazi"
           "zimfw"
           "zoxide"
-          "zsh"
           {
             name = "acsandmann/tap/rift";
             trusted = true;
@@ -126,24 +114,16 @@
           "cleanshot"
           "dash"
           "docker-desktop"
-          {
-            name = "raine/draftmux/draftmux";
-            trusted = true;
-          }
           "element"
           "etcher"
           "fastmail"
           "figma"
           "finicky"
-          "ghostty"
           "google-chrome"
           "karabiner-elements"
-          "libreoffice"
           "marked-app"
-          "neovide-app"
           "obsidian"
           "raycast"
-          "setapp"
           "signal"
           "slack"
           "snowhush"
@@ -153,7 +133,6 @@
           "timing"
           "vivaldi"
           "whatsapp"
-          "zed"
         ];
       };
     };

@@ -1,52 +1,4 @@
-{
-  den,
-  inputs,
-  config,
-  withSystem,
-  ...
-}: let
-  module = {
-    pkgs,
-    self',
-    ...
-  }: {
-    imports = [
-      inputs.determinate.darwinModules.default
-    ];
-
-    nixpkgs.hostPlatform.system = "aarch64-darwin";
-
-    security.pam.services = {
-      sudo_local = {
-        enable = true;
-        touchIdAuth = true;
-        watchIdAuth = true;
-        reattach = true;
-      };
-    };
-
-    determinateNix = {
-      enable = true;
-      customSettings = {
-        extra-experimental-features = ["pipe-operators"];
-      };
-    };
-
-    nix.enable = false; # using determinate nix
-
-    environment = {
-      systemPackages = with pkgs; [
-        zellij
-        self'.packages.kalem
-      ];
-
-      shells = [
-        pkgs.bashInteractive
-        pkgs.zsh
-      ];
-    };
-  };
-in {
+{den, ...}: {
   den.hosts.kocaeli = {
     includes = [
       den.batteries.define-user
@@ -58,6 +10,11 @@ in {
       den.aspects.nh
       den.aspects.homebrew
       den.aspects.git
+      den.aspects.determinate
+      den.aspects.sudo
+      den.aspects.zsh
+      den.aspects.bash
+      den.aspects.ghostty
     ];
 
     users.theutz = {
@@ -66,11 +23,14 @@ in {
     };
 
     system = "aarch64-darwin";
+  };
 
-    aspect = {
-      darwin = {
-        imports = [module];
-      };
+  den.aspects.kocaeli = {
+    darwin = {pkgs, ...}: {
+      environment.shells = [
+        pkgs.bashInteractive
+        pkgs.zsh
+      ];
     };
   };
 }

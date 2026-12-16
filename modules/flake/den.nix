@@ -19,13 +19,4 @@
       system.stateVersion = "26.11";
     };
   };
-
-  perSystem = {pkgs, ...}: {
-    packages =
-      den.lib.nh.denPackages {
-        fromFlake = true;
-        defaultAction = "switch";
-      }
-      pkgs;
-  };
 }

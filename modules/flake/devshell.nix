@@ -7,17 +7,16 @@
     devShells.default = (den.lib.nh.denShell {
         fromFlake = true;
         defaultAction = "switch";
+        defaultArgs = ["--ask"];
       }
       pkgs).overrideAttrs (_final: prev: {
+      NH_FLAKE = ".";
       buildInputs =
         prev.buildInputs
         ++ (with pkgs; [
-          nh
           rom
           watchexec
-          nushell
           flake-edit
-          zmx
           jujutsu
           jjui
           self'.packages.kalem
