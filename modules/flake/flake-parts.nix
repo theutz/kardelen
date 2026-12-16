@@ -1,3 +1,3 @@
 {
-	systems = ["aarch64-darwin"];
+  debug = true;
 }

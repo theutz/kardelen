@@ -54,6 +54,7 @@ in {
       den.batteries.hostname
       den.batteries.self'
       den.batteries.inputs'
+
       den.aspects.nh
       den.aspects.homebrew
       den.aspects.git

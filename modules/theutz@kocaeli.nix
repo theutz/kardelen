@@ -13,6 +13,8 @@
       den.aspects.nushell
       den.aspects.zsh
       den.aspects.jankyborders
+      den.aspects.aerospace
+      den.aspects.starship
     ];
   };
 }

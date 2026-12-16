@@ -6,6 +6,18 @@
   vim.keymaps =
     [
       {
+        key = "j";
+        mode = ["n" "x"];
+        action = "gj";
+        desc = "Visual line down";
+      }
+      {
+        key = "k";
+        mode = ["n" "x"];
+        action = "gk";
+        desc = "Visual line up";
+      }
+      {
         key = "<C-s>";
         mode = ["n" "x" "i" "s"];
         action = "<cmd>w<cr><esc>";
