@@ -1,5 +1,5 @@
 {lib, ...}: {
-  config.vim.utility.smart-splits.enable = true;
+  config.vim.utility.smart-splits.enable = false;
   config.vim.utility.smart-splits.keymaps =
     {
       left = "h";
