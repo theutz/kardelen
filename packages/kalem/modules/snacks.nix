@@ -6,6 +6,9 @@
         enabled = true;
         win.input.wo.virtualedit = "all";
       };
+      bufdelete = {
+        enabled = true;
+      };
     };
   };
 
@@ -49,15 +52,22 @@
         '';
     }
     {
+      mode = "n";
+      key = "<leader>bo";
+      lua = true;
+      action =
+        # lua
+        ''function () Snacks.bufdelete.other() end'';
+      desc = "Close other buffers";
+    }
+    {
       key = "<leader>bd";
       mode = ["n"];
       lua = true;
       desc = "Delete buffer";
       action =
         # lua
-        ''
-          function () Snacks.bufdelete() end
-        '';
+        ''function () Snacks.bufdelete() end'';
     }
   ];
 }

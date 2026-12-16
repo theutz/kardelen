@@ -111,12 +111,6 @@
         desc = "Move buffer next";
         silent = true;
       }
-      {
-        mode = "n";
-        key = "<leader>bo";
-        action = "<cmd>BufferLineCloseOthers<cr>";
-        desc = "Close other buffers";
-      }
     ];
   };
 }
