@@ -12,6 +12,7 @@
       den.aspects.fish
       den.aspects.nushell
       den.aspects.zsh
+      den.aspects.jankyborders
     ];
   };
 }

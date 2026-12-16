@@ -48,5 +48,16 @@
           function () Snacks.picker.buffers() end
         '';
     }
+    {
+      key = "<leader>bd";
+      mode = ["n"];
+      lua = true;
+      desc = "Delete buffer";
+      action =
+        # lua
+        ''
+          function () Snacks.bufdelete() end
+        '';
+    }
   ];
 }

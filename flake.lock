@@ -424,7 +424,24 @@
         "nixpkgs": "nixpkgs_2",
         "nvf": "nvf",
         "pkgs-by-name": "pkgs-by-name",
+        "rose-pine-helix": "rose-pine-helix",
         "rose-pine-zellij": "rose-pine-zellij"
+      }
+    },
+    "rose-pine-helix": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794804018,
+        "narHash": "sha256-lMRtWIHuV+lUrxRmc7t+L7s1dHsOgPZYQRO1G7zLeC8=",
+        "owner": "rose-pine",
+        "repo": "helix",
+        "rev": "e503cfb9448064869f0ba3838eab33d4f029f0ca",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rose-pine",
+        "repo": "helix",
+        "type": "github"
       }
     },
     "rose-pine-zellij": {

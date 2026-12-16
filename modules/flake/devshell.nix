@@ -1,12 +1,16 @@
 {den, ...}: {
-  perSystem = {pkgs, ...}: {
+  perSystem = {
+    pkgs,
+    self',
+    ...
+  }: {
     devShells.default = (den.lib.nh.denShell {
         fromFlake = true;
         defaultAction = "switch";
       }
-      pkgs).overrideAttrs (prev: {
-      nativeBuildInputs =
-        prev.nativeBuildInputs
+      pkgs).overrideAttrs (_final: prev: {
+      buildInputs =
+        prev.buildInputs
         ++ (with pkgs; [
           nh
           rom
@@ -16,6 +20,7 @@
           zmx
           jujutsu
           jjui
+          self'.packages.kalem
         ]);
     });
   };

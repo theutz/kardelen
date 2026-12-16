@@ -35,5 +35,7 @@
     rose-pine-zellij.flake = false;
     den.url = "github:denful/den";
     darwin.url = "github:nix-darwin/nix-darwin";
+    rose-pine-helix.url = "github:rose-pine/helix";
+    rose-pine-helix.flake = false;
   };
 }
