@@ -35,6 +35,8 @@
     rose-pine-zellij.flake = false;
     den.url = "github:denful/den";
     darwin.url = "github:nix-darwin/nix-darwin";
+    devshell.url = "github:numtide/devshell";
+    devshell.inputs.nixpkgs.follows = "nixpkgs";
     rose-pine-helix.url = "github:rose-pine/helix";
     rose-pine-helix.flake = false;
     sops-nix.url = "github:Mic92/sops-nix";

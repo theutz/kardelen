@@ -1,6 +1,6 @@
 {inputs, ...}: {
   den.aspects.sops = {
-    devShell = {pkgs, ...}: {
+    devshell = {pkgs, ...}: {
       packages = [pkgs.sops];
     };
 
