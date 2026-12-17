@@ -15,6 +15,7 @@
       den.aspects.zsh
       den.aspects.bash
       den.aspects.ghostty
+      den.aspects.finicky
     ];
 
     users.theutz = {

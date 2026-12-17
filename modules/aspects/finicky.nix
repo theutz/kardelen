@@ -1,5 +1,7 @@
 {inputs, ...}: {
   den.aspects.finicky = {
+    darwin.homebrew.casks = ["finicky"];
+
     homeManager = {
       config,
       lib,

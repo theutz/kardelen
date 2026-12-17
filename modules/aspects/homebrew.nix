@@ -118,7 +118,6 @@
           "etcher"
           "fastmail"
           "figma"
-          "finicky"
           "google-chrome"
           "karabiner-elements"
           "marked-app"
