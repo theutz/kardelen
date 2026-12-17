@@ -1,7 +1,6 @@
 keys:
-  - &kocaeli age1vlk29wfkfqff0c9yky2kwhp4c6zdwuzc7xd5xc8ydsldc9ulf99spwq9x2
+  - &theutz age1vlk29wfkfqff0c9yky2kwhp4c6zdwuzc7xd5xc8ydsldc9ulf99spwq9x2
 creation_rules:
-  - path_regex: ^secrets/.*\.json$
-    key_groups:
+  - key_groups:
       - age:
-          - *kocaeli
+          - *theutz
