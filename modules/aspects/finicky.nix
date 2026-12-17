@@ -104,7 +104,9 @@
                 /usr/bin/pgrep -x Finicky >/dev/null || break
                 /bin/sleep 0.25
               done
-              /usr/bin/open -g -a Finicky || warnEcho "Could not reopen Finicky; open it manually"
+              # `open` passes on our PATH, and activation's has no /usr/bin. Finicky
+              # needs it to find `open` (to launch browsers) and `defaults`.
+              PATH=/usr/bin:/bin:/usr/sbin:/sbin /usr/bin/open -g -a Finicky || warnEcho "Could not reopen Finicky; open it manually"
             else
               warnEcho "Finicky secret was not decrypted; see ~/Library/Logs/SopsNix/stderr"
             fi
