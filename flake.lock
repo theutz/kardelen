@@ -425,7 +425,8 @@
         "nvf": "nvf",
         "pkgs-by-name": "pkgs-by-name",
         "rose-pine-helix": "rose-pine-helix",
-        "rose-pine-zellij": "rose-pine-zellij"
+        "rose-pine-zellij": "rose-pine-zellij",
+        "sops-nix": "sops-nix"
       }
     },
     "rose-pine-helix": {
@@ -457,6 +458,26 @@
       "original": {
         "owner": "rose-pine",
         "repo": "zellij",
+        "type": "github"
+      }
+    },
+    "sops-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796436265,
+        "narHash": "sha256-FvrkC+tXHYwaAMUzBfKDwbQIvxBHfwhRmUEOt8Tr8gc=",
+        "owner": "Mic92",
+        "repo": "sops-nix",
+        "rev": "c60841d57ffe90c58b845298e873b63cca15afdd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Mic92",
+        "repo": "sops-nix",
         "type": "github"
       }
     }

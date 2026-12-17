@@ -37,5 +37,7 @@
     darwin.url = "github:nix-darwin/nix-darwin";
     rose-pine-helix.url = "github:rose-pine/helix";
     rose-pine-helix.flake = false;
+    sops-nix.url = "github:Mic92/sops-nix";
+    sops-nix.inputs.nixpkgs.follows = "nixpkgs";
   };
 }
