@@ -37,6 +37,8 @@
         };
       };
 
+      home.shellAliases.j = "jjui";
+
       programs.jjui = {
         enable = true;
         settings = {
