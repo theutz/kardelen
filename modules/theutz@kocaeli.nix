@@ -2,23 +2,26 @@
   den.homes."theutz@kocaeli" = {
     system = "aarch64-darwin";
     includes = [
-      den.aspects.zellij
-      den.aspects.neovim
-      den.aspects.yazi
-      den.aspects.direnv
-      den.aspects.ghostty
-      den.aspects.nix-index
-      den.aspects.bash
-      den.aspects.fish
-      den.aspects.nushell
-      den.aspects.zsh
-      den.aspects.jankyborders
+      # keep-sorted start
       den.aspects.aerospace
-      den.aspects.starship
-      den.aspects.git
-      den.aspects.jujutsu
-      den.aspects.zoxide
+      den.aspects.bash
+      den.aspects.bat
+      den.aspects.direnv
       den.aspects.finicky
+      den.aspects.fish
+      den.aspects.ghostty
+      den.aspects.git
+      den.aspects.jankyborders
+      den.aspects.jujutsu
+      den.aspects.neovim
+      den.aspects.nix-index
+      den.aspects.nushell
+      den.aspects.starship
+      den.aspects.yazi
+      den.aspects.zellij
+      den.aspects.zoxide
+      den.aspects.zsh
+      # keep-sorted end
     ];
   };
 }
