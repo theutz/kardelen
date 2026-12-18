@@ -17,6 +17,7 @@
       den.aspects.starship
       den.aspects.git
       den.aspects.jujutsu
+      den.aspects.zoxide
       den.aspects.finicky
     ];
   };
