@@ -18,6 +18,7 @@
       den.aspects.nix-index
       den.aspects.nushell
       den.aspects.starship
+      den.aspects.tuicr
       den.aspects.yazi
       den.aspects.zellij
       den.aspects.zoxide

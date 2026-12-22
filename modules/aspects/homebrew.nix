@@ -79,7 +79,6 @@
           "spotify_player"
           "tealdeer"
           "tree-sitter-cli"
-          "tuicr"
           "tuxedo"
           "unzip"
           "vivid"
