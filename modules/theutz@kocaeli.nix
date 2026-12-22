@@ -6,6 +6,7 @@
       den.aspects.aerospace
       den.aspects.bash
       den.aspects.bat
+      den.aspects.claude-code
       den.aspects.direnv
       den.aspects.finicky
       den.aspects.fish

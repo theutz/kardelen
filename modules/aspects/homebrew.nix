@@ -110,7 +110,6 @@
         casks = [
           "1password"
           "1password-cli"
-          "claude-code"
           "cleanshot"
           "dash"
           "docker-desktop"
