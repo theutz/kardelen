@@ -23,10 +23,6 @@
             trusted = true;
           }
           {
-            name = "felixkratz/formulae";
-            trusted = true;
-          }
-          {
             name = "neurosnap/tap";
             trusted = true;
           }
@@ -89,10 +85,6 @@
           }
           {
             name = "erickochen/purple/purple";
-            trusted = true;
-          }
-          {
-            name = "felixkratz/formulae/borders";
             trusted = true;
           }
           {
