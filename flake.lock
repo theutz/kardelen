@@ -515,7 +515,8 @@
         "rose-pine-helix": "rose-pine-helix",
         "rose-pine-tm-theme": "rose-pine-tm-theme",
         "rose-pine-zellij": "rose-pine-zellij",
-        "sops-nix": "sops-nix"
+        "sops-nix": "sops-nix",
+        "tuxedo": "tuxedo"
       }
     },
     "rose-pine-helix": {
@@ -598,6 +599,29 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
+        "type": "github"
+      }
+    },
+    "tuxedo": {
+      "inputs": {
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797887898,
+        "narHash": "sha256-tCXP7yWCknj7bax8ZUGbSoGwqflgoj1kgOc7EuC5+Gk=",
+        "owner": "webstonehq",
+        "repo": "tuxedo",
+        "rev": "c906d61b898b92a2a71e5237129b6e6522b5647f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "webstonehq",
+        "repo": "tuxedo",
         "type": "github"
       }
     }

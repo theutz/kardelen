@@ -70,7 +70,6 @@
           "spotify_player"
           "tealdeer"
           "tree-sitter-cli"
-          "tuxedo"
           "unzip"
           "vivid"
           "wget"

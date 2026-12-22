@@ -22,6 +22,7 @@
       den.aspects.nushell
       den.aspects.starship
       den.aspects.tuicr
+      den.aspects.tuxedo
       den.aspects.yazi
       den.aspects.zellij
       den.aspects.zoxide

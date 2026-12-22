@@ -43,5 +43,9 @@
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
     # No `follows`: keep upstream's pinned nixpkgs so cache.numtide.com hits.
     llm-agents.url = "github:numtide/llm-agents.nix";
+    # nixpkgs lags upstream releases; build from the project's own flake.
+    tuxedo.url = "github:webstonehq/tuxedo";
+    tuxedo.inputs.nixpkgs.follows = "nixpkgs";
+    tuxedo.inputs.flake-parts.follows = "flake-parts";
   };
 }
