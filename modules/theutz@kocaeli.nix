@@ -6,6 +6,7 @@
       den.aspects.aerospace
       den.aspects.bash
       den.aspects.bat
+      den.aspects.btop
       den.aspects.claude-code
       den.aspects.cli-tools
       den.aspects.direnv

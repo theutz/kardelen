@@ -15,7 +15,7 @@ x 2026-12-22 2026-12-22 Move tuxedo to upstream flake +brew2nix @cli change:xnso
 x 2026-12-22 2026-12-22 Move ripgrep to programs.ripgrep +brew2nix @cli change:yupwomwu pri:A status:done
 x 2026-12-22 2026-12-22 Move fd to nix +brew2nix @cli change:tokwxoqx status:done
 x 2026-12-22 2026-12-22 Move jq to nix +brew2nix @cli change:tokwxoqx status:done
-2026-12-22 Move btop to nix +brew2nix @cli via mutableConfig (btop format handler)
+x 2026-12-22 2026-12-22 Move btop to nix +brew2nix @cli via mutableConfig (btop format handler) change:wnwxxszo status:done
 x 2026-12-22 2026-12-22 Move tealdeer to nix +brew2nix @cli change:tokwxoqx status:done
 x 2026-12-22 2026-12-22 Move lazydocker to nix +brew2nix @cli change:tokwxoqx status:done
 x 2026-12-22 2026-12-22 Move spotify_player to nix +brew2nix @cli change:mrpxozzv status:done

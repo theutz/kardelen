@@ -13,17 +13,18 @@
       cfg = config.mutableConfig;
       tomlFormat = pkgs.formats.toml {};
 
-      mergeToml = pkgs.writers.writeNu "mutable-config-merge-toml" (builtins.readFile ./merge-toml.nu);
+      merge = pkgs.writers.writeNu "mutable-config-merge" (builtins.readFile ./merge.nu);
 
-      merger = {toml = mergeToml;};
+      # Formats `merge` has a subcommand for.
+      formats = ["btop" "toml"];
 
-      # One activation line per file: `run <merger> <target> <pinned.json> <label>`.
+      # One activation line per file: `run <merge> <format> <target> <pinned.json> <label>`.
       mergeCommand = name: file: let
-        merge = merger.${file.format};
+        format = file.format;
         target = lib.escapeShellArg "${config.xdg.configHome}/${name}";
         pinned = pkgs.writeText "mutable-config-pinned.json" (builtins.toJSON file.settings);
         label = lib.escapeShellArg name;
-      in "run ${merge} ${target} ${pinned} ${label}";
+      in "run ${merge} ${format} ${target} ${pinned} ${label}";
     in {
       options.mutableConfig = lib.mkOption {
         default = {};
@@ -34,7 +35,7 @@
         type = lib.types.attrsOf (lib.types.submodule {
           options = {
             format = lib.mkOption {
-              type = lib.types.enum (lib.attrNames merger);
+              type = lib.types.enum formats;
               default = "toml";
               description = "File format, selecting the merge strategy.";
             };

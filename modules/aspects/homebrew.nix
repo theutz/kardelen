@@ -37,7 +37,6 @@
         ];
 
         brews = [
-          "btop"
           "php"
           "composer"
           "dark-mode"
