@@ -53,7 +53,6 @@
           "jq"
           "just"
           "lazydocker"
-          "lazygit"
           "python@3.15"
           "linode-cli"
           "mtr"

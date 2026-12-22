@@ -16,6 +16,7 @@
       den.aspects.git
       den.aspects.jankyborders
       den.aspects.jujutsu
+      den.aspects.lazygit
       den.aspects.neovim
       den.aspects.nix-index
       den.aspects.nushell
