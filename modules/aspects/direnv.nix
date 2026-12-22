@@ -11,8 +11,6 @@
         enableGitIntegration = true;
 
         nix-direnv.enable = true;
-
-        mise.enable = false;
       };
     };
   };

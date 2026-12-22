@@ -65,4 +65,4 @@ x 2026-12-22 2026-12-22 Add mutable-config module for app-owned configs +brew2ni
 x 2026-12-22 2026-12-22 Zellij app launcher for jjui and tuxedo +zellij @side change:uwrqnwlq status:done
 2026-12-22 Recheck spotify_player album art in Zellij once zellij#5530 (Kitty U=1 placeholders) ships +zellij @side
 2026-12-22 Decide how to manage linode-cli and hut tokens (~/.config/linode-cli, ~/Library/Application Support/hut/config): sops-nix vs leave local +secrets @side
-2026-12-22 Bring mise back via home-manager for the mise.toml projects +brew2nix @toolchain
+x 2026-12-22 2026-12-22 Bring mise back via home-manager for the mise.toml projects +brew2nix @toolchain change:yypwpysq status:done

@@ -24,6 +24,7 @@
       den.aspects.jujutsu
       den.aspects.lazydocker
       den.aspects.lazygit
+      den.aspects.mise
       den.aspects.neovim
       den.aspects.nix-index
       den.aspects.node
