@@ -46,7 +46,6 @@
           "doggo"
           "dotnet"
           "fd"
-          "fish"
           "fzf"
           "gh"
           "glow"
