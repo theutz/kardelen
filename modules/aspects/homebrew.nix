@@ -83,7 +83,6 @@
           "vivid"
           "wget"
           "zimfw"
-          "zoxide"
           {
             name = "acsandmann/tap/rift";
             trusted = true;
