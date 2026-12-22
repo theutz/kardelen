@@ -513,6 +513,7 @@
         "nvf": "nvf",
         "pkgs-by-name": "pkgs-by-name",
         "rose-pine-helix": "rose-pine-helix",
+        "rose-pine-tm-theme": "rose-pine-tm-theme",
         "rose-pine-zellij": "rose-pine-zellij",
         "sops-nix": "sops-nix"
       }
@@ -530,6 +531,22 @@
       "original": {
         "owner": "rose-pine",
         "repo": "helix",
+        "type": "github"
+      }
+    },
+    "rose-pine-tm-theme": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1782141626,
+        "narHash": "sha256-5+fG21KbB7bdPvszkz9Ftl6fCDGs17fJNTAXFRFWZGo=",
+        "owner": "rose-pine",
+        "repo": "tm-theme",
+        "rev": "6d556734541ccb04172e81fd58de4a35fff72d19",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rose-pine",
+        "repo": "tm-theme",
         "type": "github"
       }
     },

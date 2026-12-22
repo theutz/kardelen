@@ -37,6 +37,8 @@
     darwin.url = "github:nix-darwin/nix-darwin";
     rose-pine-helix.url = "github:rose-pine/helix";
     rose-pine-helix.flake = false;
+    rose-pine-tm-theme.url = "github:rose-pine/tm-theme";
+    rose-pine-tm-theme.flake = false;
     sops-nix.url = "github:Mic92/sops-nix";
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
     # No `follows`: keep upstream's pinned nixpkgs so cache.numtide.com hits.
