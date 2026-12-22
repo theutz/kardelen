@@ -7,7 +7,9 @@
       den.aspects.bash
       den.aspects.bat
       den.aspects.claude-code
+      den.aspects.cli-tools
       den.aspects.direnv
+      den.aspects.fd
       den.aspects.finicky
       den.aspects.fish
       den.aspects.fzf
@@ -15,16 +17,21 @@
       den.aspects.ghostty
       den.aspects.git
       den.aspects.jankyborders
+      den.aspects.jq
       den.aspects.jujutsu
+      den.aspects.lazydocker
       den.aspects.lazygit
       den.aspects.neovim
       den.aspects.nix-index
       den.aspects.nushell
       den.aspects.ripgrep
+      den.aspects.sops
       den.aspects.spotify-player
       den.aspects.starship
+      den.aspects.tealdeer
       den.aspects.tuicr
       den.aspects.tuxedo
+      den.aspects.vivid
       den.aspects.yazi
       den.aspects.zellij
       den.aspects.zoxide
