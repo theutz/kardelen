@@ -31,7 +31,12 @@
 
       # Build a tuicr local theme from a Rosé Pine variant palette, paired
       # with a Rosé Pine syntax (.tmTheme) for diff highlighting.
-      mkTheme = variant: syntaxTheme: let
+      # `focused` names the accent for the focused panel's border and title.
+      mkTheme = {
+        variant,
+        focused,
+        syntaxTheme,
+      }: let
         c = rose-pine.${variant}.hex;
       in
         (pkgs.formats.toml {}).generate "tuicr-rose-pine-${variant}.toml" {
@@ -66,8 +71,12 @@
           comment_issue = c.love;
           comment_praise = c.pine;
 
-          border_focused = c.iris;
-          border_unfocused = c.highlight_med;
+          # Panel titles are drawn in the border color, so both need text-level
+          # contrast. Unfocused uses `subtle` (5.5:1 main, 4.0:1 dawn); the
+          # focused accent differs in hue so focus stays obvious: iris on main
+          # (8.4:1), pine on dawn (5.6:1; dawn's iris is only 3.5:1).
+          border_focused = c.${focused};
+          border_unfocused = c.subtle;
           status_bar_bg = c.surface;
           cursor_color = c.gold;
           cursor_line_bg = c.highlight_low;
@@ -91,8 +100,16 @@
         enable = true;
         package = inputs'.llm-agents.packages.tuicr;
         themes = {
-          rose-pine = mkTheme "main" "${tmThemes}/rose-pine.tmTheme";
-          rose-pine-dawn = mkTheme "dawn" dawnSyntax;
+          rose-pine = mkTheme {
+            variant = "main";
+            focused = "iris";
+            syntaxTheme = "${tmThemes}/rose-pine.tmTheme";
+          };
+          rose-pine-dawn = mkTheme {
+            variant = "dawn";
+            focused = "pine";
+            syntaxTheme = dawnSyntax;
+          };
         };
         settings = {
           theme_dark = "rose-pine";
