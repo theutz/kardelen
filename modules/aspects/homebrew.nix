@@ -46,7 +46,6 @@
           "doggo"
           "dotnet"
           "fd"
-          "gh"
           "glow"
           "go"
           "hivemind"

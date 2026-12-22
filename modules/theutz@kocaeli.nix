@@ -11,6 +11,7 @@
       den.aspects.finicky
       den.aspects.fish
       den.aspects.fzf
+      den.aspects.gh
       den.aspects.ghostty
       den.aspects.git
       den.aspects.jankyborders
