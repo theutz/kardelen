@@ -43,7 +43,7 @@ x 2026-12-22 2026-12-22 Move tree-sitter-cli to nix +brew2nix @cli change:tokwxo
 2026-12-22 Move dark-mode to nix +brew2nix @cli
 2026-12-22 Move tinty to nix +brew2nix @cli
 2026-12-22 Move go toolchain to nix +brew2nix @toolchain
-(B) 2026-12-22 Move node toolchain to nix +brew2nix @toolchain
+x 2026-12-22 2026-12-22 Move node toolchain to nix +brew2nix @toolchain change:wynkzryw pri:B status:done
 2026-12-22 Move python@3.15 toolchain to nix +brew2nix @toolchain
 2026-12-22 Move ruby toolchain to nix +brew2nix @toolchain
 2026-12-22 Move rust toolchain to nix +brew2nix @toolchain

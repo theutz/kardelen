@@ -44,7 +44,6 @@
           "go"
           "python@3.15"
           "mtr"
-          "node"
           "ruby"
           "rust"
           "zimfw"

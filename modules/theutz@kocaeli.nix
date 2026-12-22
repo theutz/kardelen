@@ -24,6 +24,7 @@
       den.aspects.lazygit
       den.aspects.neovim
       den.aspects.nix-index
+      den.aspects.node
       den.aspects.nushell
       den.aspects.ripgrep
       den.aspects.sops
