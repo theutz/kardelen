@@ -26,6 +26,7 @@
       den.aspects.nix-index
       den.aspects.node
       den.aspects.nushell
+      den.aspects.php
       den.aspects.ripgrep
       den.aspects.sops
       den.aspects.spotify-player

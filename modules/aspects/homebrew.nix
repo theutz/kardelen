@@ -37,8 +37,6 @@
         ];
 
         brews = [
-          "php"
-          "composer"
           "dark-mode"
           "dotnet"
           "go"

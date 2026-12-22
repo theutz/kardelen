@@ -47,7 +47,7 @@ x 2026-12-22 2026-12-22 Move node toolchain to nix +brew2nix @toolchain change:w
 2026-12-22 Move python@3.15 toolchain to nix +brew2nix @toolchain
 2026-12-22 Move ruby toolchain to nix +brew2nix @toolchain
 2026-12-22 Move rust toolchain to nix +brew2nix @toolchain
-(B) 2026-12-22 Move php and composer toolchain to nix +brew2nix @toolchain
+x 2026-12-22 2026-12-22 Move php and composer toolchain to nix +brew2nix @toolchain change:syvmnwwp pri:B status:done
 2026-12-22 Move dotnet toolchain to nix +brew2nix @toolchain
 2026-12-22 Package rift locally or keep in brew +brew2nix @tap
 2026-12-22 Package purple locally or keep in brew +brew2nix @tap
