@@ -7,6 +7,7 @@
     homeManager = {
       pkgs,
       config,
+      inputs',
       ...
     }: let
       # Plain fuzzy session switcher. Uses the CLI instead of the
@@ -43,11 +44,15 @@
           }
         '';
 
-      # Open jjui for the repo of the pane that was focused when the key was
-      # pressed. Zellij passes that pane's id to `Run` as
-      # ZELLIJ_ORIGIN_PANE_ID; its cwd comes from list-panes (via OSC 7).
-      zjj =
-        pkgs.writers.writeNuBin "zjj" {
+      # App launcher for the pane that was focused when the key was pressed.
+      # Zellij passes that pane's id to `Run` as ZELLIJ_ORIGIN_PANE_ID; its
+      # cwd comes from list-panes (via OSC 7).
+      #   za          fuzzy-pick an app
+      #   za jjui     jjui for the pane's jj repo
+      #   za tuxedo   the pane dir's todo.txt, else the main list in ~/todo
+      #   za spotify  spotify_player (from PATH until it moves to Nix)
+      za =
+        pkgs.writers.writeNuBin "za" {
           makeWrapperArgs = [
             "--prefix"
             "PATH"
@@ -56,29 +61,56 @@
               config.programs.zellij.package
               config.programs.jujutsu.package
               config.programs.jjui.package
+              inputs'.tuxedo.packages.default
             ])
           ];
         } ''
-          let origin = ($env.ZELLIJ_ORIGIN_PANE_ID? | default "" | str replace -r '^terminal_' "")
-          let dir = (
+          def origin-dir [] {
+            let origin = ($env.ZELLIJ_ORIGIN_PANE_ID? | default "" | str replace -r '^terminal_' "")
             try {
               zellij action list-panes --all --json
               | from json
               | where {|p| not $p.is_plugin and ($p.id | into string) == $origin }
               | get 0.command_state.cwd.path
             } catch { $env.PWD }
-          )
-
-          cd $dir
-          if (^jj root | complete).exit_code != 0 {
-            print $"Not a jj repo: ($dir)"
-            input "Press enter to close"
-            exit 1
           }
-          exec jjui
+
+          def "main jjui" [] {
+            let dir = origin-dir
+            cd $dir
+            if (^jj root | complete).exit_code != 0 {
+              print $"Not a jj repo: ($dir)"
+              input "Press enter to close"
+              exit 1
+            }
+            exec jjui
+          }
+
+          def "main tuxedo" [] {
+            cd (origin-dir)
+            if not ("todo.txt" | path exists) {
+              $env.TODO_DIR = ($env.HOME | path join "todo")
+            }
+            exec tuxedo
+          }
+
+          def "main spotify" [] {
+            exec spotify_player
+          }
+
+          def main [] {
+            let apps = ["jjui" "tuxedo" "spotify"]
+            let pick = try { $apps | input list --fuzzy "App:" } catch { null }
+            match $pick {
+              "jjui" => { main jjui }
+              "tuxedo" => { main tuxedo }
+              "spotify" => { main spotify }
+              _ => { exit 0 }
+            }
+          }
         '';
     in {
-      home.packages = [zs zjj];
+      home.packages = [zs za];
 
       home.shellAliases = {
         zj = "zellij";
@@ -105,10 +137,25 @@
             SwitchToMode._args = ["Locked"];
           };
 
+          # Alt m, a -> app launcher (jjui, tuxedo) for the focused pane, floating.
+          keybinds.normal."bind \"a\"" = {
+            Run = {
+              _args = [(lib.getExe za)];
+              floating = true;
+              close_on_exit = true;
+              name = "apps";
+              width = "90%";
+              height = "90%";
+              x = "5%";
+              y = "5%";
+            };
+            SwitchToMode._args = ["Locked"];
+          };
+
           # Alt m, j -> jjui for the focused pane's repo, floating.
           keybinds.normal."bind \"j\"" = {
             Run = {
-              _args = [(lib.getExe zjj)];
+              _args = [(lib.getExe za) "jjui"];
               floating = true;
               close_on_exit = true;
               name = "jjui";

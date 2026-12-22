@@ -62,3 +62,4 @@ x 2026-12-22 2026-12-22 Move tuxedo to upstream flake +brew2nix @cli change:xnso
 2026-12-22 Push migration changes to main +brew2nix @vcs
 2026-12-22 Delete lazygit config.yml.bak leftovers +brew2nix @cleanup
 x 2026-12-22 2026-12-22 Add mutable-config module for app-owned configs +brew2nix @setup change:zpnpzoqu status:done
+x 2026-12-22 2026-12-22 Zellij app launcher for jjui and tuxedo +zellij @side change:uwrqnwlq status:done
