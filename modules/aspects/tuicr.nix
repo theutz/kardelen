@@ -97,6 +97,9 @@
         settings = {
           theme_dark = "rose-pine";
           theme_light = "rose-pine-dawn";
+          # Comments are read back via `tuicr review comments`, not the
+          # clipboard, so `:wq`/`:x` just save and quit.
+          copy_on_quit = "never";
         };
       };
     };
