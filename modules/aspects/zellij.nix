@@ -47,7 +47,7 @@
       # App launcher for the pane that was focused when the key was pressed.
       # Zellij passes that pane's id to `Run` as ZELLIJ_ORIGIN_PANE_ID; its
       # cwd comes from list-panes (via OSC 7).
-      #   za          fuzzy-pick an app
+      #   za          pick an app with one key (j/t/s)
       #   za jjui     jjui for the pane's jj repo
       #   za tuxedo   the pane dir's todo.txt, else the main list in ~/todo
       #   za spotify  spotify_player
@@ -99,15 +99,26 @@
             exec spotify_player
           }
 
+          # One keypress launches: `tui bind` submits straight from the key,
+          # no Enter. Arrows + Enter still work on the table; q/Esc quits.
+          # The picker pane is small, so the app gets its own big floating
+          # pane in the origin pane's dir, and the picker exits.
           def main [] {
-            let apps = ["jjui" "tuxedo" "spotify"]
-            let pick = try { $apps | input list --fuzzy "App:" } catch { null }
-            match $pick {
-              "jjui" => { main jjui }
-              "tuxedo" => { main tuxedo }
-              "spotify" => { main spotify }
-              _ => { exit 0 }
+            let apps = [[key app]; [j jjui] [t tuxedo] [s spotify]]
+            let picker = $apps | reduce --fold ($apps | tui table) {|a, t|
+              let app = $a.app
+              $t | tui bind $a.key {|| {action: submit, selected: $app} }
             }
+            let res = try { $picker | tui run } catch { {action: quit} }
+            if $res.action != "submit" { exit 0 }
+            let app = match ($res.selected | describe) {
+              "string" => $res.selected
+              _ => $res.selected.app?
+            }
+            if $app not-in $apps.app { exit 0 }
+            (zellij run --floating --close-on-exit --name $app
+              --width 90% --height 90% --x 5% --y 5%
+              --cwd (origin-dir) -- ($env.CURRENT_FILE | path dirname | path join za) $app)
           }
         '';
     in {
@@ -138,17 +149,17 @@
             SwitchToMode._args = ["Locked"];
           };
 
-          # Alt m, a -> app launcher (jjui, tuxedo) for the focused pane, floating.
+          # Alt m, a -> small floating app picker (j/t/s) for the focused pane.
           keybinds.normal."bind \"a\"" = {
             Run = {
               _args = [(lib.getExe za)];
               floating = true;
               close_on_exit = true;
               name = "apps";
-              width = "90%";
-              height = "90%";
-              x = "5%";
-              y = "5%";
+              # Just big enough for the 3-row picker table; the app it
+              # launches opens in its own 90% pane. No x/y: Zellij centers it.
+              width = 24;
+              height = 8;
             };
             SwitchToMode._args = ["Locked"];
           };
