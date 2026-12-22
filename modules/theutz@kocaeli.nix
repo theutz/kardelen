@@ -31,6 +31,7 @@
       den.aspects.sops
       den.aspects.spotify-player
       den.aspects.starship
+      den.aspects.syncthing
       den.aspects.tealdeer
       den.aspects.tuicr
       den.aspects.tuxedo

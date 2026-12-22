@@ -52,10 +52,10 @@ x 2026-12-22 2026-12-22 Move php and composer toolchain to nix +brew2nix @toolch
 2026-12-22 Package rift locally or keep in brew +brew2nix @tap
 2026-12-22 Package purple locally or keep in brew +brew2nix @tap
 2026-12-22 Package bloom locally or keep in brew +brew2nix @tap
-(B) 2026-12-22 Evaluate karabiner-elements cask for nix +brew2nix @cask
+x 2026-12-22 2026-12-22 Evaluate karabiner-elements cask for nix +brew2nix @cask decision:stays-in-brew pri:B status:done
 2026-12-22 Evaluate signal cask for nix +brew2nix @cask
 2026-12-22 Evaluate element cask for nix +brew2nix @cask
-(B) 2026-12-22 Evaluate syncthing-app cask for nix +brew2nix @cask
+x 2026-12-22 2026-12-22 Evaluate syncthing-app cask for nix +brew2nix @cask change:krmuxxmq pri:B status:done
 2026-12-22 Evaluate tailscale-app cask for nix +brew2nix @cask
 2026-12-22 Evaluate docker-desktop cask for nix +brew2nix @cask
 2026-12-22 Confirm casks staying in brew: 1password 1password-cli chrome slack raycast obsidian figma fastmail spotify vivaldi whatsapp cleanshot dash etcher marked-app snowhush timing finicky +brew2nix @cask

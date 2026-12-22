@@ -81,7 +81,6 @@
           "slack"
           "snowhush"
           "spotify"
-          "syncthing-app"
           "tailscale-app"
           "timing"
           "vivaldi"
