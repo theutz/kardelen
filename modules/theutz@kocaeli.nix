@@ -10,6 +10,7 @@
       den.aspects.direnv
       den.aspects.finicky
       den.aspects.fish
+      den.aspects.fzf
       den.aspects.ghostty
       den.aspects.git
       den.aspects.jankyborders
