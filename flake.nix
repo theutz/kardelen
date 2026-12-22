@@ -39,5 +39,7 @@
     rose-pine-helix.flake = false;
     sops-nix.url = "github:Mic92/sops-nix";
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
+    # No `follows`: keep upstream's pinned nixpkgs so cache.numtide.com hits.
+    llm-agents.url = "github:numtide/llm-agents.nix";
   };
 }
