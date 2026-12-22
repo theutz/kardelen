@@ -42,7 +42,6 @@
 
         brews = [
           "age"
-          "bat"
           "btop"
           "curl"
           "php"
