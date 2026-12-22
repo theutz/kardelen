@@ -50,7 +50,7 @@
       #   za          fuzzy-pick an app
       #   za jjui     jjui for the pane's jj repo
       #   za tuxedo   the pane dir's todo.txt, else the main list in ~/todo
-      #   za spotify  spotify_player (from PATH until it moves to Nix)
+      #   za spotify  spotify_player
       za =
         pkgs.writers.writeNuBin "za" {
           makeWrapperArgs = [
@@ -62,6 +62,7 @@
               config.programs.jujutsu.package
               config.programs.jjui.package
               inputs'.tuxedo.packages.default
+              config.programs.spotify-player.package
             ])
           ];
         } ''

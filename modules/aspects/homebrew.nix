@@ -67,7 +67,6 @@
           "rust"
           "sevenzip"
           "sops"
-          "spotify_player"
           "tealdeer"
           "tree-sitter-cli"
           "unzip"
