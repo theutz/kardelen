@@ -10,6 +10,7 @@
       den.aspects.claude-code
       den.aspects.cli-tools
       den.aspects.direnv
+      den.aspects.dotnet
       den.aspects.fd
       den.aspects.finicky
       den.aspects.fish
@@ -17,6 +18,7 @@
       den.aspects.gh
       den.aspects.ghostty
       den.aspects.git
+      den.aspects.go
       den.aspects.jankyborders
       den.aspects.jq
       den.aspects.jujutsu
@@ -27,7 +29,10 @@
       den.aspects.node
       den.aspects.nushell
       den.aspects.php
+      den.aspects.python
       den.aspects.ripgrep
+      den.aspects.ruby
+      den.aspects.rust
       den.aspects.sops
       den.aspects.spotify-player
       den.aspects.starship

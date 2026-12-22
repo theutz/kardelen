@@ -42,13 +42,13 @@ x 2026-12-22 2026-12-22 Move tree-sitter-cli to nix +brew2nix @cli change:tokwxo
 2026-12-22 Move zimfw to nix +brew2nix @cli
 2026-12-22 Move dark-mode to nix +brew2nix @cli
 2026-12-22 Move tinty to nix +brew2nix @cli
-2026-12-22 Move go toolchain to nix +brew2nix @toolchain
+x 2026-12-22 2026-12-22 Move go toolchain to nix +brew2nix @toolchain change:lwoktkul status:done
 x 2026-12-22 2026-12-22 Move node toolchain to nix +brew2nix @toolchain change:wynkzryw pri:B status:done
-2026-12-22 Move python@3.15 toolchain to nix +brew2nix @toolchain
-2026-12-22 Move ruby toolchain to nix +brew2nix @toolchain
-2026-12-22 Move rust toolchain to nix +brew2nix @toolchain
+x 2026-12-22 2026-12-22 Move python@3.15 toolchain to nix +brew2nix @toolchain change:lwoktkul status:done
+x 2026-12-22 2026-12-22 Move ruby toolchain to nix +brew2nix @toolchain change:lwoktkul status:done
+x 2026-12-22 2026-12-22 Move rust toolchain to nix +brew2nix @toolchain change:lwoktkul status:done
 x 2026-12-22 2026-12-22 Move php and composer toolchain to nix +brew2nix @toolchain change:syvmnwwp pri:B status:done
-2026-12-22 Move dotnet toolchain to nix +brew2nix @toolchain
+x 2026-12-22 2026-12-22 Move dotnet toolchain to nix +brew2nix @toolchain change:lwoktkul status:done
 2026-12-22 Package rift locally or keep in brew +brew2nix @tap
 2026-12-22 Package purple locally or keep in brew +brew2nix @tap
 2026-12-22 Package bloom locally or keep in brew +brew2nix @tap
@@ -65,3 +65,4 @@ x 2026-12-22 2026-12-22 Add mutable-config module for app-owned configs +brew2ni
 x 2026-12-22 2026-12-22 Zellij app launcher for jjui and tuxedo +zellij @side change:uwrqnwlq status:done
 2026-12-22 Recheck spotify_player album art in Zellij once zellij#5530 (Kitty U=1 placeholders) ships +zellij @side
 2026-12-22 Decide how to manage linode-cli and hut tokens (~/.config/linode-cli, ~/Library/Application Support/hut/config): sops-nix vs leave local +secrets @side
+2026-12-22 Bring mise back via home-manager for the mise.toml projects +brew2nix @toolchain

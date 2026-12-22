@@ -38,12 +38,7 @@
 
         brews = [
           "dark-mode"
-          "dotnet"
-          "go"
-          "python@3.15"
           "mtr"
-          "ruby"
-          "rust"
           "zimfw"
           {
             name = "acsandmann/tap/rift";
