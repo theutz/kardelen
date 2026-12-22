@@ -20,6 +20,7 @@
       den.aspects.neovim
       den.aspects.nix-index
       den.aspects.nushell
+      den.aspects.ripgrep
       den.aspects.spotify-player
       den.aspects.starship
       den.aspects.tuicr

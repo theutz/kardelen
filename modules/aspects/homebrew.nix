@@ -61,7 +61,6 @@
           "overmind"
           "resvg"
           "revdiff"
-          "ripgrep"
           "rsync"
           "ruby"
           "rust"
