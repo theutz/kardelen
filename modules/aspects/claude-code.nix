@@ -35,6 +35,11 @@
           - Remove a workspace only when the user agrees, and only one you created:
             check it for ignored files worth keeping, run `jj workspace forget <task>`,
             then delete the folder.
+
+          # Names
+
+          My colleague's name is Kauland. Voice input often mishears it as "Colin" or
+          "Colland"; read those as Kauland, and always spell it that way.
         '';
       };
     };
