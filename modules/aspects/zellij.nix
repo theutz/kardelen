@@ -149,6 +149,14 @@
             SwitchToMode._args = ["Locked"];
           };
 
+          # Alt m, o, t -> flip light/dark. A session switched to after the OS
+          # appearance changed can keep the old theme (zellij#5945).
+          # Shadows the preset's jump to Tab mode; Alt m, t still gets there.
+          keybinds.session."bind \"t\"" = {
+            ToggleTheme = {};
+            SwitchToMode._args = ["Locked"];
+          };
+
           # Alt m, a -> small floating app picker (j/t/s) for the focused pane.
           keybinds.normal."bind \"a\"" = {
             Run = {
