@@ -244,9 +244,9 @@
           keybinds._props.preset = "unlock-first";
           keybinds._props.unlock = "Alt m";
 
-          # Alt m, o, s -> fuzzy session switcher (w = session manager, i = inbox).
+          # Alt m, o, w -> fuzzy session switcher (w = session manager, i = inbox).
           # Quoted attr name because the KDL generator can't repeat `bind` nodes.
-          keybinds.session."bind \"s\"" = pickSession;
+          keybinds.session."bind \"w\"" = pickSession;
 
           # Alt ; -> the same switcher in one step, like Alt n for a new pane.
           keybinds."shared_among \"normal\" \"locked\""."bind \"Alt ;\"" = pickSession;
