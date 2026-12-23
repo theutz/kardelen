@@ -28,6 +28,10 @@
             the work needs them.
           - When done, tell the user the workspace path and the change's title and ID.
             Anything they run in the main folder won't include the work yet.
+          - If the user must run a command to activate or try the work, put the full
+            command, with the workspace path, alone in the last code block of the
+            message, so `/copy` can grab it. For example:
+            `nh home switch ~/<repo>-<task>`
           - Remove a workspace only when the user agrees, and only one you created:
             check it for ignored files worth keeping, run `jj workspace forget <task>`,
             then delete the folder.
