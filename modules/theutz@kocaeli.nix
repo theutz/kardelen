@@ -24,6 +24,7 @@
       den.aspects.jankyborders
       den.aspects.jq
       den.aspects.jujutsu
+      den.aspects.karabiner
       den.aspects.lazydocker
       den.aspects.lazygit
       den.aspects.mise

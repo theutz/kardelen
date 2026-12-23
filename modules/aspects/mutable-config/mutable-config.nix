@@ -16,15 +16,17 @@
       merge = pkgs.writers.writeNu "mutable-config-merge" (builtins.readFile ./merge.nu);
 
       # Formats `merge` has a subcommand for.
-      formats = ["btop" "toml"];
+      formats = ["btop" "json" "toml"];
 
-      # One activation line per file: `run <merge> <format> <target> <pinned.json> <label>`.
+      # One activation line per file:
+      # `run <merge> <format> <target> <pinned.json> <label> [<matchBy>]`.
       mergeCommand = name: file: let
         format = file.format;
         target = lib.escapeShellArg "${config.xdg.configHome}/${name}";
         pinned = pkgs.writeText "mutable-config-pinned.json" (builtins.toJSON file.settings);
         label = lib.escapeShellArg name;
-      in "run ${merge} ${format} ${target} ${pinned} ${label}";
+        matchBy = lib.optionalString (file.matchBy != null) " ${lib.escapeShellArg file.matchBy}";
+      in "run ${merge} ${format} ${target} ${pinned} ${label}${matchBy}";
     in {
       options.mutableConfig = lib.mkOption {
         default = {};
@@ -43,6 +45,15 @@
               type = tomlFormat.type;
               default = {};
               description = "Keys to pin; reset to these values on every switch.";
+            };
+            matchBy = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              example = "name";
+              description = ''
+                json only: merge pinned lists of records item by item, matching
+                items on this key, instead of replacing the whole list.
+              '';
             };
           };
         });

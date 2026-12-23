@@ -94,7 +94,54 @@ def "main btop" [target: path, pinned: path, label: string] {
   write-if-needed $target ($result | str join "\n" | $in + "\n") ($result != $lines)
 }
 
+# JSON: records merge key by key, recursively; any other pinned value replaces
+# the app's. With `match_by` set (e.g. "name"), a pinned list of records whose
+# items all carry that key is merged item by item instead: each pinned item
+# merges into the app's item with the same key value (or is appended), and
+# the app's other items stay. Without it, pinned lists replace wholesale.
+def merge-json [have: any, pin: any, match_by: string, path: string, label: string]: nothing -> any {
+  let is_record = {|v| $v | describe | str starts-with "record" }
+  let is_list = {|v| ($v | describe) =~ "^(list|table)" }
+  let child = {|key| if $path == "" { $key } else { $"($path).($key)" } }
+
+  if (do $is_record $have) and (do $is_record $pin) {
+    mut out = $have
+    for key in ($pin | columns) {
+      $out = $out | upsert $key (merge-json ($have | get -o $key) ($pin | get $key) $match_by (do $child $key) $label)
+    }
+    return $out
+  }
+
+  let keyed = $match_by != "" and (do $is_list $have) and (do $is_list $pin) and ($pin | all {|item| (do $is_record $item) and ($match_by in ($item | columns)) })
+  if $keyed {
+    mut out = $have
+    for item in $pin {
+      let id = $item | get $match_by
+      let index = $out | enumerate | where {|row| (do $is_record $row.item) and ($row.item | get -o $match_by) == $id } | get -o 0.index
+      $out = if $index == null {
+        $out | append $item
+      } else {
+        $out | update $index (merge-json ($out | get $index) $item $match_by $"($path)[($id)]" $label)
+      }
+    }
+    return $out
+  }
+
+  if $have != null and $have != $pin {
+    let render = {|v| if (do $is_record $v) or (do $is_list $v) { "(changed)" } else { $v | to nuon } }
+    drift $label $path (do $render $have) (do $render $pin)
+  }
+  $pin
+}
+
+def "main json" [target: path, pinned: path, label: string, match_by: string = ""] {
+  let pins = open --raw $pinned | from json
+  let current = if ($target | path exists) { open --raw $target | from json } else { {} }
+  let merged = merge-json $current $pins $match_by "" $label
+  write-if-needed $target ($merged | to json --indent 4) ($merged != $current)
+}
+
 def main [] {
-  print "usage: merge (toml|btop) <target> <pinned.json> <label>"
+  print "usage: merge (toml|btop|json) <target> <pinned.json> <label>"
   exit 1
 }
