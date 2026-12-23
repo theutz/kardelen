@@ -30,16 +30,10 @@
             name = "rose-pine/tap";
             trusted = true;
           }
-          {
-            name = "tinted-theming/tinted";
-            trusted = true;
-          }
         ];
 
         brews = [
           "dark-mode"
-          "mtr"
-          "zimfw"
           {
             name = "acsandmann/tap/rift";
             trusted = true;
@@ -50,10 +44,6 @@
           }
           {
             name = "rose-pine/tap/bloom";
-            trusted = true;
-          }
-          {
-            name = "tinted-theming/tinted/tinty";
             trusted = true;
           }
         ];

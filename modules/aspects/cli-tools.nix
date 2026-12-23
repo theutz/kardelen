@@ -14,6 +14,7 @@
         hut
         just
         linode-cli
+        mtr
         opentofu
         overmind
         resvg
