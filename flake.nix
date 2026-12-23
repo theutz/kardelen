@@ -23,6 +23,8 @@
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
     jjui-nvim.url = "github:HotThoughts/jjui.nvim";
     jjui-nvim.flake = false;
+    diffbandit-nvim.url = "github:CoreyKaylor/diffbandit.nvim";
+    diffbandit-nvim.flake = false;
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3";

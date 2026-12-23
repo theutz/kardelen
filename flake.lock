@@ -138,6 +138,22 @@
         "url": "https://install.determinate.systems/determinate-nixd/tag/v3.25.0/x86_64-linux"
       }
     },
+    "diffbandit-nvim": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797964288,
+        "narHash": "sha256-nUgnrwrCQjgSvaC+W/rvmZnK0T1Vfwn18xltKSAnvHo=",
+        "owner": "CoreyKaylor",
+        "repo": "diffbandit.nvim",
+        "rev": "a1bb6402359ce62e08f74d4b5ce6f10db8c4e819",
+        "type": "github"
+      },
+      "original": {
+        "owner": "CoreyKaylor",
+        "repo": "diffbandit.nvim",
+        "type": "github"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -502,6 +518,7 @@
         "darwin": "darwin",
         "den": "den",
         "determinate": "determinate",
+        "diffbandit-nvim": "diffbandit-nvim",
         "flake-parts": "flake-parts",
         "home-manager": "home-manager",
         "import-tree": "import-tree",
