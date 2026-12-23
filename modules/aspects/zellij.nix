@@ -10,9 +10,9 @@
       inputs',
       ...
     }: let
-      # Plain fuzzy session switcher. Uses the CLI instead of the
-      # session-manager plugin, so it never opens the inbox or previews
-      # panes, and switching doesn't mark attention items as seen.
+      # Fuzzy session switcher showing each session's state and age. Uses the
+      # CLI instead of the session-manager plugin, so it never opens the inbox
+      # or previews panes, and switching doesn't mark attention items as seen.
       zs =
         pkgs.writers.writeNuBin "zs" {
           makeWrapperArgs = [
@@ -22,25 +22,79 @@
             (lib.makeBinPath [config.programs.zellij.package])
           ];
         } ''
-          let current = ($env.ZELLIJ_SESSION_NAME? | default "")
-          let sessions = (
-            zellij list-sessions --short --no-formatting
-            | lines
-            | where {|s| $s != "" and $s != $current }
-          )
-
-          if ($sessions | is-empty) {
-            print "No other sessions"
-            exit 0
+          # One `zellij ls` line looks like:
+          #   name [Created 2days 4h 11m 38s ago] (EXITED - attach to resurrect)
+          # The note at the end is missing for live sessions, and is
+          # "(current)" for this one, which is dropped.
+          def parse-sessions []: list<string> -> table {
+            $in
+            | parse --regex '^(?<session>.+) \[Created (?<age>.+?) ago\](?: \((?<note>.*)\))?$'
+            | where {|s| $s.note != "current" }
+            | each {|s| {
+                session: $s.session
+                state: (if ($s.note | default "" | str starts-with "EXITED") { "exited" } else { "live" })
+                created: ($s.age | split row " " | first 2 | str join " ")
+              } }
           }
 
-          let pick = try { $sessions | input list --fuzzy "Session:" } catch { null }
-          if $pick == null { exit 0 }
+          # `tui search --fuzzy` filters but keeps list order, so rank here:
+          # names starting with the query, then containing it, then the rest.
+          def rank-sessions [query: string]: table -> table {
+            let sessions = $in
+            let q = $query | str lowercase
+            if $q == "" { return $sessions }
+            let names = $sessions | insert key {|s| $s.session | str lowercase }
+            let starts = $names | where {|s| $s.key | str starts-with $q }
+            let rest = $names | where {|s| not ($s.key | str starts-with $q) }
+            let contains = $rest | where {|s| $s.key | str contains $q }
+            let others = $rest | where {|s| not ($s.key | str contains $q) }
+            [...$starts ...$contains ...$others] | reject key
+          }
 
-          if ($env.ZELLIJ? | is-not-empty) {
-            zellij action switch-session $pick
-          } else {
-            zellij attach $pick
+          # The name to switch to, or null. Enter in the search box ranks again,
+          # in case it was pressed before the last refresh.
+          def picked-session [sessions: table, res: record]: nothing -> any {
+            # Enter with no match submits a null selection.
+            let pick = $res.selected?.session?
+            if $res.action != "submit" or $pick == null { return null }
+            if $res.focused? != "search" { return $pick }
+            let query = $res.values.search
+            let best = $sessions | rank-sessions $query | first | get session
+            if ($best | str lowercase | str contains ($query | str lowercase)) { $best } else { $pick }
+          }
+
+          # Type + Enter picks the top match. Arrows don't reach the table
+          # while the search box has focus; Tab moves there.
+          def picker []: table -> any {
+            $in
+            | tui search --id search --fuzzy --columns [session] --focus
+            | tui table --id sessions --title sessions
+          }
+
+          def main [] {
+            # Zellij exits 1 when there are no sessions at all.
+            let ls = zellij list-sessions --no-formatting --reverse | complete
+            let sessions = if $ls.exit_code == 0 { $ls.stdout | lines | parse-sessions } else { [] }
+
+            if ($sessions | is-empty) {
+              print "No other sessions"
+              exit 0
+            }
+
+            let res = try {
+              $sessions | picker | tui run --refresh 100ms {|state|
+                # Leave the rows alone once the table has focus.
+                if $state.focused == "search" { $sessions | rank-sessions $state.values.search }
+              }
+            } catch { {action: quit} }
+            let pick = picked-session $sessions $res
+            if $pick == null { exit 0 }
+
+            if ($env.ZELLIJ? | is-not-empty) {
+              zellij action switch-session $pick
+            } else {
+              zellij attach $pick
+            }
           }
         '';
 
