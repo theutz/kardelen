@@ -16,22 +16,6 @@
         settings = let
           __functor = self: fn: self |> lib.flip lib.removeAttrs ["__functor"] |> lib.mapAttrs' fn;
 
-          hjkl = {
-            inherit __functor;
-            h = "left";
-            j = "down";
-            k = "up";
-            l = "right";
-          };
-
-          wasd = {
-            inherit __functor;
-            w = "up";
-            a = "left";
-            s = "down";
-            d = "right";
-          };
-
           inherit (import ./_window-actions.nix) directions actions;
 
           # Command for each thumb action, by direction.
@@ -98,38 +82,6 @@
 
           key-mapping = {preset = "qwerty";};
 
-          mode.lock.binding =
-            {
-              h = "focus left --boundaries all-monitors-outer-frame --boundaries-action stop";
-              j = "focus down --boundaries all-monitors-outer-frame --boundaries-action fail || workspace next";
-              k = "focus up --boundaries all-monitors-outer-frame --boundaries-action fail || workspace prev";
-              l = "focus right --boundaries all-monitors-outer-frame --boundaries-action stop";
-            }
-            // (hjkl (key: dir: lib.nameValuePair "cmd-${key}" "swap ${dir}"))
-            // (hjkl (key: dir: lib.nameValuePair "shift-${key}" "join-with ${dir}"))
-            // {
-              w = ["move up --boundaries all-monitors-outer-frame --boundaries-action fail || move-node-to-workspace --focus-follows-window prev"];
-              a = ["move left --boundaries all-monitors-outer-frame --boundaries-action create-implicit-container"];
-              s = ["move down --boundaries all-monitors-outer-frame --boundaries-action fail || move-node-to-workspace --focus-follows-window next"];
-              d = ["move right --boundaries all-monitors-outer-frame --boundaries-action create-implicit-container"];
-            }
-            // {
-              ctrl-alt-cmd-shift-w = ["join-with up || move-node-to-workspace next --focus-follows-window" "mode main"];
-              ctrl-alt-cmd-shift-a = ["join-with left || move left" "mode main"];
-              ctrl-alt-cmd-shift-s = ["join-with down || move-node-to-workspace prev --focus-follows-window" "mode main"];
-              ctrl-alt-cmd-shift-d = ["join-with right || move right" "mode main"];
-            }
-            // {
-              f = "list-workspaces --monitor all | workspace --wrap-around --stdin next";
-              b = "list-workspaces --monitor all | workspace --wrap-around --stdin prev";
-            }
-            // {
-              esc = "mode main";
-              ctrl-alt-cmd-shift-g = "mode lock";
-              ctrl-alt-cmd-shift-q = "mode workspace";
-              semicolon = "exec-and-forget ghostty";
-            };
-
           mode.main.binding =
             ({
                 h = "focus left --boundaries all-monitors-outer-frame --boundaries-action stop";
@@ -163,7 +115,6 @@
               // {
                 backslash = "move-workspace-to-monitor --wrap-around next";
                 e = "layout accordion horizontal vertical";
-                g = "mode lock";
                 m = "move-node-to-monitor --wrap-around --focus-follows-window next";
                 o = "focus-back-and-forth || workspace-back-and-forth";
                 q = "mode workspace";
@@ -181,7 +132,6 @@
 
           mode.workspace.binding =
             {
-              ctrl-alt-cmd-shift-g = "mode lock";
               ctrl-alt-cmd-shift-q = "mode workspace";
               esc = "mode main";
             }

@@ -36,8 +36,8 @@ exist in lock mode. Shift is hard to reach while holding Tab.
   hint names the action while a thumb key is held.
 - **AeroSpace:** binds those Hyper + spare-key shortcuts. The `wasd` moves go
   away. Moving past a screen edge behaves as it does today.
-- **Lock mode:** same scheme without Tab. Its separate join bindings, which
-  reverse up and down on their fallback, go away.
+- **Lock mode:** removed. With every action on the thumb it is not needed, and
+  Tab + `g` becomes free.
 - **Key search:** Tab + `/` opens a floating window with a searchable list of
   keys and plain descriptions, generated from the same Nix data as the
   bindings.
@@ -58,7 +58,7 @@ Tab + `q` for workspaces and the other Tab shortcuts do not change.
 1. Karabiner only: Tab + Cmd + `hjkl` sends the existing Hyper + `wasd` move
    shortcuts. Try it by hand, including Cmd+Tab. Stop and rethink if it fails.
 2. Choose spare keys that both Karabiner and AeroSpace accept.
-3. Add swap and join, then lock mode and the on-screen hint.
+3. Add swap and join, then the on-screen hint, and remove lock mode.
 4. Add the key search.
 
 ## Findings from the move test

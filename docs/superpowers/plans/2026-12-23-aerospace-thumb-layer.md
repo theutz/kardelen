@@ -84,17 +84,14 @@ jq -e '[.rules[].manipulators[] | select(.from.key_code | IN("h","j","k","l"))] 
 - [ ] **Step 6: Switch, then the user tests:** each action in all four directions; thumb before and after Tab; Cmd to Cmd + Option without releasing Tab; Tab released first; Cmd+Tab; Option + a letter in the terminal; the hint text. Also run `aerospace reload-config --dry-run`; expected: no errors.
 - [ ] **Step 7: Describe the change** as `feat(aerospace): pick window actions with the left thumb`.
 
-### Task 2: Lock mode uses the same scheme
+### Task 2: Remove lock mode
 
-**Files:** Modify: `modules/aspects/aerospace.nix` (`mode.lock.binding`)
+Changed after Task 1 was tried: the thumb keys make a separate mode unnecessary.
 
-**Interfaces:** Consumes `directions` and `actions` from Task 1, plus its move commands.
+**Files:** Modify: `modules/aspects/aerospace.nix`
 
-- [ ] **Step 1: Check, expected FAIL:** in `mode.lock.binding`, `cmd-h` contains `move left`, `alt-h` is `join-with left`, `cmd-alt-h` is `swap left`; `w`, `a`, `s`, `d`, `shift-h` and all `ctrl-alt-cmd-shift-{w,a,s,d}` are absent; `h`, `f`, `b`, `esc` and `semicolon` are unchanged.
-- [ ] **Step 2: Replace** the `wasd`, Hyper + `wasd`, `cmd-hjkl` and `shift-hjkl` bindings with ones generated from `actions`, using `cmd-`, `alt-` and `cmd-alt-` prefixes.
-- [ ] **Step 3: Run the check.** Expected: PASS.
-- [ ] **Step 4: Switch, then the user tests** Tab + `g`, each action, and Esc to leave.
-- [ ] **Step 5: Describe** as `feat(aerospace): use the thumb scheme in lock mode`.
+- [ ] **Step 1: Delete** `mode.lock` and the two `mode lock` bindings (main and workspace modes). Everything else is unchanged.
+- [ ] **Step 2: Describe** as `feat(aerospace): remove lock mode`.
 
 ### Task 3: Search every shortcut with Tab + /
 
