@@ -8,9 +8,10 @@
     }: let
       configFile = lib.escapeShellArg "${config.xdg.configHome}/karabiner/karabiner.json";
 
-      # Tab held is Hyper. The left thumb then picks what hjkl does; see
-      # docs/superpowers/specs/2026-12-23-aerospace-thumb-layer-design.md.
-      inherit (import ./_window-actions.nix) actions reserved;
+      # Tab held is Hyper. The left thumb then picks what other keys do; see
+      # docs/superpowers/specs/2026-12-23-aerospace-thumb-layer-design.md
+      # and 2026-12-23-aerospace-send-windows-design.md.
+      inherit (import ./_window-actions.nix) actions places reserved sends;
 
       setVar = name: value: {set_variable = {inherit name value;};};
       whenVar = name: on: {
@@ -102,6 +103,8 @@
       };
 
       directionRules = action: lib.mapAttrsToList (spareKeyRule (whenThumbs action)) action.karabiner;
+      sendRules = send:
+        lib.mapAttrsToList (place: spare: spareKeyRule (whenThumbs send) places.${place}.karabiner spare.karabiner) send.spares;
     in {
       # Karabiner can miss a switch rewriting its config, and keeps running the
       # old rules. Restart its user server, which reloads the config, but only
@@ -139,7 +142,7 @@
           global = {
             show_in_menu_bar = false;
 
-            # The Move/Swap/Join hint. Karabiner can only put it in a corner,
+            # The thumb key hint. Karabiner can only put it in a corner,
             # in the system font. Colors are Rosé Pine and Dawn, #RRGGBBAA.
             notification_window_font_size = 28;
             notification_window_position = "bottom_left";
@@ -187,6 +190,10 @@
                       hint = hintFor false true;
                     }
                     ++ lib.concatMap directionRules (lib.attrValues actions);
+                }
+                {
+                  description = "Hold Tab + left Cmd/Option + [ ] n p: send windows and workspaces";
+                  manipulators = lib.concatMap sendRules (lib.attrValues sends);
                 }
                 {
                   description = "Tab + /: search AeroSpace shortcuts (macOS reserves Hyper + /)";

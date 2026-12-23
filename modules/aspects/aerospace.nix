@@ -17,7 +17,7 @@
         settings = let
           __functor = self: fn: self |> lib.flip lib.removeAttrs ["__functor"] |> lib.mapAttrs' fn;
 
-          inherit (import ./_window-actions.nix) directions actions reserved;
+          inherit (import ./_window-actions.nix) directions actions places reserved sends;
 
           # Main mode, by key: Tab + that key runs `run`. `desc` is what the
           # shortcut search (Tab + /) shows.
@@ -74,17 +74,9 @@
               run = "focus-monitor --wrap-around next";
               desc = "Focus the next monitor";
             };
-            backslash = {
-              run = "move-workspace-to-monitor --wrap-around next";
-              desc = "Move the workspace to the next monitor";
-            };
             e = {
               run = "layout accordion horizontal vertical";
               desc = "Layout: accordion (again to change direction)";
-            };
-            m = {
-              run = "move-node-to-monitor --wrap-around --focus-follows-window next";
-              desc = "Move the window to the next monitor";
             };
             o = {
               run = "focus-back-and-forth || workspace-back-and-forth";
@@ -153,6 +145,39 @@
               desc = "Join with the window ${where.${dir}}";
             });
           };
+
+          # The same for each thing the thumb can send, by place.
+          sendShortcuts = let
+            toPlace = {
+              prevMonitor = "previous monitor";
+              nextMonitor = "next monitor";
+              prevWorkspace = "previous workspace in use";
+              nextWorkspace = "next workspace in use";
+            };
+            sendWindow = flags: note:
+              lib.mapAttrs (place: run: {
+                inherit run;
+                desc = "Send window to ${toPlace.${place}}, ${note}";
+              }) {
+                prevMonitor = "move-node-to-monitor --wrap-around ${flags}prev";
+                nextMonitor = "move-node-to-monitor --wrap-around ${flags}next";
+                prevWorkspace = "list-workspaces --monitor all --empty no | move-node-to-workspace --wrap-around --stdin ${flags}prev";
+                nextWorkspace = "list-workspaces --monitor all --empty no | move-node-to-workspace --wrap-around --stdin ${flags}next";
+              };
+          in {
+            follow = sendWindow "--focus-follows-window " "follow";
+            stay = sendWindow "" "stay";
+            workspace = {
+              prevMonitor = {
+                run = "move-workspace-to-monitor --wrap-around prev";
+                desc = "Send whole workspace to previous monitor";
+              };
+              nextMonitor = {
+                run = "move-workspace-to-monitor --wrap-around next";
+                desc = "Send whole workspace to next monitor";
+              };
+            };
+          };
           where = {
             left = "to the left";
             down = "below";
@@ -161,7 +186,6 @@
           };
 
           keyLabels = {
-            backslash = "\\";
             equal = "=";
             leftSquareBracket = "[";
             minus = "-";
@@ -175,18 +199,24 @@
           # Sorted by description, so related shortcuts sit together.
           shortcutList = let
             row = keys: desc: {inherit keys desc;};
+            tabRow = {
+              cmd ? false,
+              opt ? false,
+              ...
+            }: key:
+              row "Tab + ${lib.optionalString cmd "Cmd + "}${lib.optionalString opt "Option + "}${keyLabels.${key} or key}";
           in
-            lib.mapAttrsToList (key: shortcut: row "Tab + ${keyLabels.${key} or key}" shortcut.desc) mainShortcuts
+            lib.mapAttrsToList (key: shortcut: tabRow {} key shortcut.desc) mainShortcuts
             ++ lib.concatLists (lib.mapAttrsToList (name: action:
-              lib.mapAttrsToList (key: dir:
-                row
-                "Tab + ${lib.optionalString action.cmd "Cmd + "}${lib.optionalString action.opt "Option + "}${key}"
-                windowShortcuts.${name}.${dir}.desc)
-              directions)
+              lib.mapAttrsToList (key: dir: tabRow action key windowShortcuts.${name}.${dir}.desc) directions)
             actions)
+            ++ lib.concatLists (lib.mapAttrsToList (name: send:
+              lib.mapAttrsToList (place: _: tabRow send places.${place}.aerospace sendShortcuts.${name}.${place}.desc) send.spares)
+            sends)
             ++ [
               (row "Tab + q, letter or 1-9" "Go to that workspace")
-              (row "Tab + q, Shift + the same" "Move the window to that workspace")
+              (row "Tab + q, Cmd + the same" "Send window to that workspace, follow")
+              (row "Tab + q, Option + the same" "Send window to that workspace, stay")
             ]
             |> lib.sortOn (r: r.desc)
             |> lib.concatMapStrings (r: "${r.keys}${lib.fixedWidthString (28 - lib.stringLength r.keys) " " ""}${r.desc}\n")
@@ -291,6 +321,12 @@
                 lib.nameValuePair spareKey windowShortcuts.${name}.${directions.${key}}.run)
               action.aerospace)
             actions
+            # And these for Tab + thumb + [ ] n p.
+            // lib.concatMapAttrs (name: send:
+              lib.mapAttrs' (place: spare:
+                lib.nameValuePair spare.aerospace sendShortcuts.${name}.${place}.run)
+              send.spares)
+            sends
             |> lib.mapAttrs' (name: value: {
               name = "ctrl-alt-cmd-shift-${name}";
               inherit value;
@@ -306,8 +342,12 @@
               value = ["workspace --auto-back-and-forth ${ws}" "mode main"];
             }))
             // (workspaces (key: ws: {
-              name = "shift-${key}";
+              name = "cmd-${key}";
               value = ["move-node-to-workspace --focus-follows-window ${ws}" "mode main"];
+            }))
+            // (workspaces (key: ws: {
+              name = "alt-${key}";
+              value = ["move-node-to-workspace ${ws}" "mode main"];
             }));
 
           on-focused-monitor-changed = ["move-mouse monitor-lazy-center"];
@@ -344,10 +384,6 @@
                 run = ["layout floating"];
               }
             ];
-          workspace-to-monitor-force-assignment = {
-            "1" = "main";
-            "9" = "secondary";
-          };
         };
       };
     };
