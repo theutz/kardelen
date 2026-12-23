@@ -29,6 +29,7 @@
       den.aspects.lazygit
       den.aspects.mise
       den.aspects.neovim
+      den.aspects.nh
       den.aspects.nix-index
       den.aspects.node
       den.aspects.nushell
