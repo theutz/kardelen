@@ -10,7 +10,8 @@
       # The token never lands in the store: hut runs `access-token-cmd` and
       # reads the first line it prints.
       text = ''
-        instance "sr.ht" {
+        instance "sourcehut" {
+        	origin "sr.ht"
         	access-token-cmd cat ${config.sops.secrets."hut/access-token".path}
         }
       '';
