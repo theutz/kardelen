@@ -78,13 +78,13 @@
               run = "layout accordion horizontal vertical";
               desc = "Layout: accordion (again to change direction)";
             };
+            g = {
+              run = "mode workspace";
+              desc = "Pick a workspace (then press its key, or Esc)";
+            };
             o = {
               run = "focus-back-and-forth || workspace-back-and-forth";
               desc = "Go back to the last window";
-            };
-            q = {
-              run = "mode workspace";
-              desc = "Pick a workspace (then press its key, or Esc)";
             };
             r = {
               run = "layout tiles horizontal vertical";
@@ -214,9 +214,9 @@
               lib.mapAttrsToList (place: _: tabRow send places.${place}.aerospace sendShortcuts.${name}.${place}.desc) send.spares)
             sends)
             ++ [
-              (row "Tab + q, letter or 1-9" "Go to that workspace")
-              (row "Tab + q, Cmd + the same" "Send window to that workspace, follow")
-              (row "Tab + q, Option + the same" "Send window to that workspace, stay")
+              (row "Tab + g, letter or 1-9" "Go to that workspace")
+              (row "Tab + g, Cmd + the same" "Send window to that workspace, follow")
+              (row "Tab + g, Option + the same" "Send window to that workspace, stay")
             ]
             |> lib.sortOn (r: r.desc)
             |> lib.concatMapStrings (r: "${r.keys}${lib.fixedWidthString (28 - lib.stringLength r.keys) " " ""}${r.desc}\n")
@@ -334,11 +334,17 @@
 
           mode.workspace.binding =
             {
-              ctrl-alt-cmd-shift-q = "mode workspace";
               esc = "mode main";
+              ctrl-alt-cmd-shift-esc = "mode main";
             }
             // (workspaces (key: ws: {
               name = key;
+              value = ["workspace --auto-back-and-forth ${ws}" "mode main"];
+            }))
+            # With Tab still held. For Cmd and Option, Karabiner takes Hyper
+            # off, so those need no second binding.
+            // (workspaces (key: ws: {
+              name = "ctrl-alt-cmd-shift-${key}";
               value = ["workspace --auto-back-and-forth ${ws}" "mode main"];
             }))
             // (workspaces (key: ws: {

@@ -67,7 +67,7 @@
               modifiers = ["left_control" "left_option" "left_shift"];
             }
           ];
-        to_after_key_up = [(setVar "hyper_held" 0) (showHint "")];
+        to_after_key_up = [(setVar "hyper_held" 0) (setVar "picking" 0) (showHint "")];
       };
 
       # A thumb key is noted in case Tab is or gets held, and always stays a
@@ -92,18 +92,58 @@
         (rule [(whenVar "hyper_held" false)] [])
       ];
 
+      hyper = key_code: {
+        inherit key_code;
+        modifiers = ["left_command" "left_control" "left_option" "left_shift"];
+      };
+
       # With Tab held, send Hyper + a spare key in place of the key pressed.
       spareKeyRule = conditions: key: spareKey: {
         type = "basic";
         from = from key;
         conditions = [(whenVar "hyper_held" true)] ++ conditions;
-        to = [
+        to = [(hyper spareKey)];
+      };
+
+      # Tab + g puts AeroSpace in its workspace mode. `picking` notes that until
+      # a workspace is chosen or Tab comes up, so that the next key can keep
+      # its thumb key: AeroSpace can't tell Hyper from Hyper + Cmd.
+      pickingRules = let
+        pickRule = key: conditions: event: {
+          type = "basic";
+          from = from key;
+          conditions = [(whenVar "hyper_held" true) (whenVar "picking" true)] ++ conditions;
+          to = [(setVar "picking" 0) event];
+        };
+        # Mandatory modifiers are left out of what is sent, which removes Hyper.
+        withoutHyper = rule: rule // {from = rule.from // {modifiers.mandatory = ["command" "control" "option" "shift"];};};
+        thumbRule = key: thumbs: modifier:
+          withoutHyper (pickRule key (whenThumbs thumbs) {
+            key_code = key;
+            modifiers = [modifier];
+          });
+        workspaceRules = key: [
+          (thumbRule key {
+            cmd = true;
+            opt = false;
+          } "left_command")
+          (thumbRule key {
+            cmd = false;
+            opt = true;
+          } "left_option")
+          (pickRule key [] (hyper key))
+        ];
+      in
+        lib.concatMap workspaceRules (lib.lowerChars ++ map toString (lib.range 1 9))
+        ++ map (key: pickRule key [] (hyper "escape")) ["escape" "caps_lock"]
+        ++ [
           {
-            key_code = spareKey;
-            modifiers = ["left_command" "left_control" "left_option" "left_shift"];
+            type = "basic";
+            from = from "g";
+            conditions = [(whenVar "hyper_held" true)];
+            to = [(setVar "picking" 1) (hyper "g")];
           }
         ];
-      };
 
       directionRules = action: lib.mapAttrsToList (spareKeyRule (whenThumbs action)) action.karabiner;
       sendRules = send:
@@ -176,6 +216,11 @@
                       }
                     ]
                     ++ lib.attrValues actions);
+                }
+                {
+                  # Before the rules below, which use some of the same keys.
+                  description = "Tab + g, then Cmd/Option + a workspace key, with Tab still held";
+                  manipulators = pickingRules;
                 }
                 {
                   description = "Hold Tab + left Cmd/Option + hjkl: move, swap or join windows";
