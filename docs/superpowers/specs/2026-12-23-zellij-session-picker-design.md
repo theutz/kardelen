@@ -58,8 +58,21 @@ box has focus.
 
 This replaces the earlier rule of using only `zellij ls` data.
 
+## Changed after testing: fzf instead of `tui`
+
+- **Why:** Ctrl+j, Ctrl+k and the arrows should move the highlight while you
+  type. `tui` key hooks can only replace rows, submit or quit, and `tui search`
+  neither ranks matches nor passes arrows on.
+- **Now:** `zs` pipes the same rows to `fzf`, which matches names only and ranks
+  them. Equal matches keep activity order. Esc closes the picker at once.
+- **Considered:** rotating the `tui` rows under a fixed highlight (odd to look
+  at, more code), and `input list --fuzzy` (no Ctrl+j; Ctrl+k deletes text).
+
+This replaces the Screen, Keys and Ranking parts above, and the known
+trade-off.
+
 ## Checks
 
 - Run the parser on live, exited, and current lines.
-- Replay keys with `tui debug`.
+- Match names with `fzf --filter`, and replay keys in a terminal.
 - Build the configuration. The user tries a real switch after activating.

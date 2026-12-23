@@ -20,7 +20,10 @@
             "--prefix"
             "PATH"
             ":"
-            (lib.makeBinPath [config.programs.zellij.package])
+            (lib.makeBinPath [
+              config.programs.zellij.package
+              config.programs.fzf.package
+            ])
           ];
         } ''
           # One `zellij ls` line looks like:
@@ -84,38 +87,33 @@
             } catch { $sessions }
           }
 
-          # `tui search --fuzzy` filters but keeps list order, so rank here:
-          # names starting with the query, then containing it, then the rest.
-          def rank-sessions [query: string]: table -> table {
-            let sessions = $in
-            let q = $query | str lowercase
-            if $q == "" { return $sessions }
-            let names = $sessions | insert key {|s| $s.session | str lowercase }
-            let starts = $names | where {|s| $s.key | str starts-with $q }
-            let rest = $names | where {|s| not ($s.key | str starts-with $q) }
-            let contains = $rest | where {|s| $s.key | str contains $q }
-            let others = $rest | where {|s| not ($s.key | str contains $q) }
-            [...$starts ...$contains ...$others] | reject key
+          # One tab-separated line per session, padded so the columns line up.
+          def picker-lines []: table -> string {
+            let rows = $in | each {|s| $s | values }
+            let name = $rows | each {|r| $r.0 | str length --grapheme-clusters } | math max
+            $rows
+            | each {|r| $"($r.0 | fill --width $name)\t ($r.1 | fill --width 6)\t ($r.2)" }
+            | str join "\n"
           }
 
-          # The name to switch to, or null. Enter in the search box ranks again,
-          # in case it was pressed before the last refresh.
-          def picked-session [sessions: table, res: record]: nothing -> any {
-            # Enter with no match submits a null selection.
-            let pick = $res.selected?.session?
-            if $res.action != "submit" or $pick == null { return null }
-            if $res.focused? != "search" { return $pick }
-            let query = $res.values.search
-            let best = $sessions | rank-sessions $query | first | get session
-            if ($best | str lowercase | str contains ($query | str lowercase)) { $best } else { $pick }
-          }
-
-          # Type + Enter picks the top match. Arrows don't reach the table
-          # while the search box has focus; Tab moves there.
-          def picker []: table -> any {
-            $in
-            | tui search --id search --fuzzy --columns [session] --focus
-            | tui table --id sessions --title sessions
+          # Match names only, keep the list order for equal matches, and print
+          # the index of the picked line. fzf binds Ctrl+j/k and the arrows.
+          def fzf-options [sessions: table]: nothing -> list<string> {
+            let name = $sessions.session | str length --grapheme-clusters | math max
+            let columns = $sessions | columns
+            let header = $"($columns.0 | fill --width $name)  ($columns.1 | fill --width 6)  ($columns.2)"
+            [
+              --layout=reverse
+              --info=inline-right
+              --tabstop=1
+              "--delimiter=\t"
+              --nth=1
+              --tiebreak=index
+              "--accept-nth={n}"
+              # Let the search finish first, however fast Enter follows.
+              --bind=enter:wait+accept
+              $"--header=($header)"
+            ]
           }
 
           def main [] {
@@ -130,14 +128,9 @@
               exit 0
             }
 
-            let res = try {
-              $sessions | picker | tui run --refresh 100ms {|state|
-                # Leave the rows alone once the table has focus.
-                if $state.focused == "search" { $sessions | rank-sessions $state.values.search }
-              }
-            } catch { {action: quit} }
-            let pick = picked-session $sessions $res
-            if $pick == null { exit 0 }
+            # fzf exits nonzero on Esc, and on Enter with no match.
+            let index = try { $sessions | picker-lines | fzf ...(fzf-options $sessions) | into int } catch { exit 0 }
+            let pick = $sessions | get $index | get session
 
             if ($env.ZELLIJ? | is-not-empty) {
               zellij action switch-session $pick
