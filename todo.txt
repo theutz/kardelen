@@ -53,7 +53,7 @@ x 2026-12-23 2026-12-22 Package rift locally or keep in brew +brew2nix @tap chan
 x 2026-12-23 2026-12-22 Package purple locally or keep in brew +brew2nix @tap change:vxzokoqx decision:upstream-flake status:done
 x 2026-12-23 2026-12-22 Package bloom locally or keep in brew +brew2nix @tap note:brew-go-kept-as-bloom-build-dep change:vxzokoqx decision:dropped-unused status:done
 x 2026-12-22 2026-12-22 Evaluate karabiner-elements cask for nix +brew2nix @cask decision:stays-in-brew pri:B status:done
-x 2026-12-23 2026-12-22 Evaluate signal cask for nix +brew2nix @cask change:vkywkksv decision:nixpkgs status:done
+x 2026-12-23 2026-12-22 Evaluate signal cask for nix +brew2nix @cask change:vkywkksv decision:nixpkgs status:done decision:keep-cask nixpkgs-lags-db-version change:nltqsxms
 x 2026-12-23 2026-12-22 Evaluate element cask for nix +brew2nix @cask change:vkywkksv decision:nixpkgs status:done
 x 2026-12-22 2026-12-22 Evaluate syncthing-app cask for nix +brew2nix @cask change:krmuxxmq pri:B status:done
 x 2026-12-23 2026-12-22 Evaluate tailscale-app cask for nix +brew2nix @cask decision:keep-cask status:done
@@ -66,3 +66,4 @@ x 2026-12-22 2026-12-22 Zellij app launcher for jjui and tuxedo +zellij @side ch
 2026-12-22 Recheck spotify_player album art in Zellij once zellij#5530 (Kitty U=1 placeholders) ships +zellij @side
 2026-12-22 Decide how to manage linode-cli and hut tokens (~/.config/linode-cli, ~/Library/Application Support/hut/config): sops-nix vs leave local +secrets @side
 x 2026-12-22 2026-12-22 Bring mise back via home-manager for the mise.toml projects +brew2nix @toolchain change:yypwpysq status:done
+2026-12-23 Move Signal back to nixpkgs once signal-desktop >= 8.38.0 (check: nix eval --raw nixpkgs#signal-desktop.version; cask wrote a newer DB) +brew2nix @cask

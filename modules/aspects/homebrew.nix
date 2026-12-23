@@ -27,6 +27,7 @@
           "marked-app"
           "obsidian"
           "raycast"
+          "signal"
           "slack"
           "snowhush"
           "spotify"

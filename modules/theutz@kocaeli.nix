@@ -36,7 +36,6 @@
       den.aspects.ripgrep
       den.aspects.ruby
       den.aspects.rust
-      den.aspects.signal
       den.aspects.sops
       den.aspects.spotify-player
       den.aspects.starship
