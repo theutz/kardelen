@@ -32,6 +32,20 @@
             d = "right";
           };
 
+          inherit (import ./_window-actions.nix) directions actions;
+
+          # Command for each thumb action, by direction.
+          windowCommands = {
+            move = {
+              left = ["move left --boundaries all-monitors-outer-frame --boundaries-action create-implicit-container"];
+              down = ["move down --boundaries all-monitors-outer-frame --boundaries-action fail || move-node-to-workspace --focus-follows-window next"];
+              up = ["move up --boundaries all-monitors-outer-frame --boundaries-action fail || move-node-to-workspace --focus-follows-window prev"];
+              right = ["move right --boundaries all-monitors-outer-frame --boundaries-action create-implicit-container"];
+            };
+            swap = lib.genAttrs (lib.attrValues directions) (dir: "swap ${dir}");
+            join = lib.genAttrs (lib.attrValues directions) (dir: "join-with ${dir}");
+          };
+
           persistent-workspaces =
             lib.range 1 9
             |> lib.map lib.toString
@@ -123,12 +137,12 @@
                 k = "focus up --boundaries all-monitors-outer-frame --boundaries-action fail || workspace prev";
                 l = "focus right --boundaries all-monitors-outer-frame --boundaries-action stop";
               }
-              // {
-                w = ["move up --boundaries all-monitors-outer-frame --boundaries-action fail || move-node-to-workspace --focus-follows-window prev"];
-                a = ["move left --boundaries all-monitors-outer-frame --boundaries-action create-implicit-container"];
-                s = ["move down --boundaries all-monitors-outer-frame --boundaries-action fail || move-node-to-workspace --focus-follows-window next"];
-                d = ["move right --boundaries all-monitors-outer-frame --boundaries-action create-implicit-container"];
-              }
+              # Karabiner sends these for Tab + thumb + hjkl.
+              // lib.concatMapAttrs (name: action:
+                lib.mapAttrs' (key: spareKey:
+                  lib.nameValuePair spareKey windowCommands.${name}.${directions.${key}})
+                action.aerospace)
+              actions
               // {
                 n = "list-workspaces --monitor all --empty no | workspace --wrap-around --stdin next";
                 p = "list-workspaces --monitor all --empty no | workspace --wrap-around --stdin prev";

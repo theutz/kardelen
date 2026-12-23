@@ -7,6 +7,100 @@
       ...
     }: let
       configFile = lib.escapeShellArg "${config.xdg.configHome}/karabiner/karabiner.json";
+
+      # Tab held is Hyper. The left thumb then picks what hjkl does; see
+      # docs/superpowers/specs/2026-12-23-aerospace-thumb-layer-design.md.
+      inherit (import ./_window-actions.nix) actions;
+
+      setVar = name: value: {set_variable = {inherit name value;};};
+      whenVar = name: on: {
+        type =
+          if on
+          then "variable_if"
+          else "variable_unless";
+        inherit name;
+        value = 1;
+      };
+      whenThumbs = {
+        cmd,
+        opt,
+        ...
+      }: [
+        (whenVar "thumb_cmd" cmd)
+        (whenVar "thumb_opt" opt)
+      ];
+      hintFor = cmd: opt:
+        (lib.findFirst (action: action.cmd == cmd && action.opt == opt) null (lib.attrValues actions)).hint;
+      showHint = text: {
+        set_notification_message = {
+          id = "aerospace-action";
+          # Karabiner's own padding is tight and fixed. Empty text hides it.
+          text = lib.optionalString (text != "") "  ${text}  ";
+        };
+      };
+      from = key_code: {
+        inherit key_code;
+        modifiers.optional = ["any"];
+      };
+
+      # One rule per thumb state, so Tab can show the hint for a thumb key
+      # that was already down.
+      tabRule = thumbs: {
+        type = "basic";
+        from = from "tab";
+        conditions = whenThumbs thumbs;
+        parameters = {
+          "basic.to_if_alone_timeout_milliseconds" = 200;
+          "basic.to_if_held_down_threshold_milliseconds" = 10;
+        };
+        to_if_alone = [{key_code = "tab";}];
+        # Hyper goes last: only the last event stays held.
+        to_if_held_down =
+          [(setVar "hyper_held" 1)]
+          ++ lib.optional (thumbs ? hint) (showHint thumbs.hint)
+          ++ [
+            {
+              key_code = "left_command";
+              modifiers = ["left_control" "left_option" "left_shift"];
+            }
+          ];
+        to_after_key_up = [(setVar "hyper_held" 0) (showHint "")];
+      };
+
+      # With Tab held a thumb key only picks the action. Otherwise it stays a
+      # normal modifier, but is noted in case Tab follows.
+      thumbRules = {
+        key,
+        var,
+        otherVar,
+        hint,
+      }: let
+        rule = conditions: events: {
+          type = "basic";
+          from = from key;
+          inherit conditions;
+          to = [(setVar var 1)] ++ events;
+          to_after_key_up = [(setVar var 0) (showHint "")];
+        };
+      in [
+        (rule [(whenVar "hyper_held" true) (whenVar otherVar true)] [(showHint (hintFor true true))])
+        (rule [(whenVar "hyper_held" true) (whenVar otherVar false)] [(showHint hint)])
+        (rule [(whenVar "hyper_held" false)] [{key_code = key;}])
+      ];
+
+      directionRules = action:
+        lib.mapAttrsToList (key: spareKey: {
+          type = "basic";
+          from = from key;
+          conditions = [(whenVar "hyper_held" true)] ++ whenThumbs action;
+          to = [
+            {
+              key_code = spareKey;
+              modifiers = ["left_command" "left_control" "left_option" "left_shift"];
+            }
+          ];
+        })
+        action.karabiner;
     in {
       # Karabiner can miss a switch rewriting its config, and keeps running the
       # old rules. Restart its user server, which reloads the config, but only
@@ -41,7 +135,25 @@
         # profiles; lists inside a profile (rules, devices) are replaced.
         matchBy = "name";
         settings = {
-          global.show_in_menu_bar = false;
+          global = {
+            show_in_menu_bar = false;
+
+            # The Move/Swap/Join hint. Karabiner can only put it in a corner,
+            # in the system font. Colors are Rosé Pine and Dawn, #RRGGBBAA.
+            notification_window_font_size = 28;
+            notification_window_position = "bottom_left";
+            notification_window_show_icon = false;
+            notification_window_colors = {
+              light = {
+                background_color = "#faf4edff";
+                text_color = "#286983ff";
+              };
+              dark = {
+                background_color = "#191724ff";
+                text_color = "#f6c177ff";
+              };
+            };
+          };
 
           profiles = [
             {
@@ -50,26 +162,30 @@
               complex_modifications.rules = [
                 {
                   description = "Map Tab to Hyper when held";
-                  manipulators = [
-                    {
-                      type = "basic";
-                      from = {
-                        key_code = "tab";
-                        modifiers.optional = ["any"];
-                      };
-                      parameters = {
-                        "basic.to_if_alone_timeout_milliseconds" = 200;
-                        "basic.to_if_held_down_threshold_milliseconds" = 10;
-                      };
-                      to_if_alone = [{key_code = "tab";}];
-                      to_if_held_down = [
-                        {
-                          key_code = "left_command";
-                          modifiers = ["left_control" "left_option" "left_shift"];
-                        }
-                      ];
+                  manipulators = map tabRule ([
+                      {
+                        cmd = false;
+                        opt = false;
+                      }
+                    ]
+                    ++ lib.attrValues actions);
+                }
+                {
+                  description = "Hold Tab + left Cmd/Option + hjkl: move, swap or join windows";
+                  manipulators =
+                    thumbRules {
+                      key = "left_command";
+                      var = "thumb_cmd";
+                      otherVar = "thumb_opt";
+                      hint = hintFor true false;
                     }
-                  ];
+                    ++ thumbRules {
+                      key = "left_option";
+                      var = "thumb_opt";
+                      otherVar = "thumb_cmd";
+                      hint = hintFor false true;
+                    }
+                    ++ lib.concatMap directionRules (lib.attrValues actions);
                 }
                 {
                   description = "Change caps_lock to left_control if pressed with other keys, change caps_lock to escape if pressed alone.";
