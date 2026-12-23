@@ -53,14 +53,14 @@ x 2026-12-23 2026-12-22 Package rift locally or keep in brew +brew2nix @tap chan
 x 2026-12-23 2026-12-22 Package purple locally or keep in brew +brew2nix @tap change:vxzokoqx decision:upstream-flake status:done
 x 2026-12-23 2026-12-22 Package bloom locally or keep in brew +brew2nix @tap note:brew-go-kept-as-bloom-build-dep change:vxzokoqx decision:dropped-unused status:done
 x 2026-12-22 2026-12-22 Evaluate karabiner-elements cask for nix +brew2nix @cask decision:stays-in-brew pri:B status:done
-2026-12-22 Evaluate signal cask for nix +brew2nix @cask
-2026-12-22 Evaluate element cask for nix +brew2nix @cask
+x 2026-12-23 2026-12-22 Evaluate signal cask for nix +brew2nix @cask change:vkywkksv decision:nixpkgs status:done
+x 2026-12-23 2026-12-22 Evaluate element cask for nix +brew2nix @cask change:vkywkksv decision:nixpkgs status:done
 x 2026-12-22 2026-12-22 Evaluate syncthing-app cask for nix +brew2nix @cask change:krmuxxmq pri:B status:done
-2026-12-22 Evaluate tailscale-app cask for nix +brew2nix @cask
+x 2026-12-23 2026-12-22 Evaluate tailscale-app cask for nix +brew2nix @cask decision:keep-cask status:done
 2026-12-22 Evaluate docker-desktop cask for nix +brew2nix @cask
 2026-12-22 Confirm casks staying in brew: 1password 1password-cli chrome slack raycast obsidian figma fastmail spotify vivaldi whatsapp cleanshot dash etcher marked-app snowhush timing finicky +brew2nix @cask
-2026-12-22 Push migration changes to main +brew2nix @vcs
-2026-12-22 Delete lazygit config.yml.bak leftovers +brew2nix @cleanup
+x 2026-12-23 2026-12-22 Push migration changes to main +brew2nix @vcs status:done
+x 2026-12-23 2026-12-22 Delete lazygit config.yml.bak leftovers +brew2nix @cleanup status:done
 x 2026-12-22 2026-12-22 Add mutable-config module for app-owned configs +brew2nix @setup change:zpnpzoqu status:done
 x 2026-12-22 2026-12-22 Zellij app launcher for jjui and tuxedo +zellij @side change:uwrqnwlq status:done
 2026-12-22 Recheck spotify_player album art in Zellij once zellij#5530 (Kitty U=1 placeholders) ships +zellij @side

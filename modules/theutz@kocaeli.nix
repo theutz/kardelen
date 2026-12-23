@@ -11,6 +11,7 @@
       den.aspects.cli-tools
       den.aspects.direnv
       den.aspects.dotnet
+      den.aspects.element
       den.aspects.fd
       den.aspects.finicky
       den.aspects.fish
@@ -35,6 +36,7 @@
       den.aspects.ripgrep
       den.aspects.ruby
       den.aspects.rust
+      den.aspects.signal
       den.aspects.sops
       den.aspects.spotify-player
       den.aspects.starship
