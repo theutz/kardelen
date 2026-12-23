@@ -217,6 +217,16 @@
               --cwd (origin-dir) -- ($env.CURRENT_FILE | path dirname | path join za) $app)
           }
         '';
+
+      # Opens the session switcher in a floating pane.
+      pickSession = {
+        Run = {
+          _args = [(lib.getExe zs)];
+          floating = true;
+          close_on_exit = true;
+        };
+        SwitchToMode._args = ["Locked"];
+      };
     in {
       home.packages = [zs za];
 
@@ -236,14 +246,10 @@
 
           # Alt m, o, s -> fuzzy session switcher (w = session manager, i = inbox).
           # Quoted attr name because the KDL generator can't repeat `bind` nodes.
-          keybinds.session."bind \"s\"" = {
-            Run = {
-              _args = [(lib.getExe zs)];
-              floating = true;
-              close_on_exit = true;
-            };
-            SwitchToMode._args = ["Locked"];
-          };
+          keybinds.session."bind \"s\"" = pickSession;
+
+          # Alt ; -> the same switcher in one step, like Alt n for a new pane.
+          keybinds."shared_among \"normal\" \"locked\""."bind \"Alt ;\"" = pickSession;
 
           # Alt m, o, t -> flip light/dark. A session switched to after the OS
           # appearance changed can keep the old theme (zellij#5945).
