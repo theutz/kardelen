@@ -5,7 +5,29 @@
       pkgs,
       lib,
       ...
-    }: {
+    }: let
+      inherit (import ./_window-actions.nix {inherit config lib;}) relaySocket reserved thumbs;
+    in {
+      # Karabiner sends it the Tab + thumb shortcuts; see
+      # docs/superpowers/specs/2026-12-23-aerospace-relay-design.md.
+      launchd.agents.aerospace-relay = {
+        enable = true;
+        config = {
+          ProgramArguments = [
+            (lib.getExe pkgs.python3Minimal)
+            "-I"
+            "${./_aerospace-relay.py}"
+            relaySocket
+            (lib.getExe' config.programs.aerospace.package "aerospace")
+          ];
+          KeepAlive = true;
+          RunAtLoad = true;
+          # Keeps macOS from slowing it down as background work.
+          ProcessType = "Interactive";
+          StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/aerospace-relay.log";
+        };
+      };
+
       programs.aerospace = {
         enable = true;
 
@@ -16,8 +38,6 @@
 
         settings = let
           __functor = self: fn: self |> lib.flip lib.removeAttrs ["__functor"] |> lib.mapAttrs' fn;
-
-          inherit (import ./_window-actions.nix) directions actions places reserved sends;
 
           # Main mode, by key: Tab + that key runs `run`. `desc` is what the
           # shortcut search (Tab + /) shows.
@@ -116,79 +136,6 @@
             };
           };
 
-          # The same for each thumb action, by direction.
-          windowShortcuts = {
-            move = {
-              left = {
-                run = ["move left --boundaries all-monitors-outer-frame --boundaries-action create-implicit-container"];
-                desc = "Move the window left";
-              };
-              down = {
-                run = ["move down --boundaries all-monitors-outer-frame --boundaries-action fail || move-node-to-workspace --focus-follows-window next"];
-                desc = "Move the window down, or to the next workspace";
-              };
-              up = {
-                run = ["move up --boundaries all-monitors-outer-frame --boundaries-action fail || move-node-to-workspace --focus-follows-window prev"];
-                desc = "Move the window up, or to the previous workspace";
-              };
-              right = {
-                run = ["move right --boundaries all-monitors-outer-frame --boundaries-action create-implicit-container"];
-                desc = "Move the window right";
-              };
-            };
-            swap = lib.genAttrs (lib.attrValues directions) (dir: {
-              run = "swap ${dir}";
-              desc = "Swap with the window ${where.${dir}}";
-            });
-            join = lib.genAttrs (lib.attrValues directions) (dir: {
-              run = "join-with ${dir}";
-              desc = "Join with the window ${where.${dir}}";
-            });
-          };
-
-          # The same for each thing the thumb can send, by place.
-          sendShortcuts = let
-            toPlace = {
-              prevMonitor = "previous monitor";
-              nextMonitor = "next monitor";
-              prevWorkspace = "previous workspace in use";
-              nextWorkspace = "next workspace in use";
-              prevAnyWorkspace = "previous workspace, even if empty";
-              nextAnyWorkspace = "next workspace, even if empty";
-            };
-            sendWindow = flags: note:
-              lib.mapAttrs (place: run: {
-                inherit run;
-                desc = "Send window to ${toPlace.${place}}, ${note}";
-              }) {
-                prevMonitor = "move-node-to-monitor --wrap-around ${flags}prev";
-                nextMonitor = "move-node-to-monitor --wrap-around ${flags}next";
-                prevWorkspace = "list-workspaces --monitor all --empty no | move-node-to-workspace --wrap-around --stdin ${flags}prev";
-                nextWorkspace = "list-workspaces --monitor all --empty no | move-node-to-workspace --wrap-around --stdin ${flags}next";
-                prevAnyWorkspace = "list-workspaces --monitor all | move-node-to-workspace --wrap-around --stdin ${flags}prev";
-                nextAnyWorkspace = "list-workspaces --monitor all | move-node-to-workspace --wrap-around --stdin ${flags}next";
-              };
-          in {
-            follow = sendWindow "--focus-follows-window " "follow";
-            stay = sendWindow "" "stay";
-            workspace = {
-              prevMonitor = {
-                run = "move-workspace-to-monitor --wrap-around prev";
-                desc = "Send whole workspace to previous monitor";
-              };
-              nextMonitor = {
-                run = "move-workspace-to-monitor --wrap-around next";
-                desc = "Send whole workspace to next monitor";
-              };
-            };
-          };
-          where = {
-            left = "to the left";
-            down = "below";
-            up = "above";
-            right = "to the right";
-          };
-
           keyLabels = {
             equal = "=";
             leftSquareBracket = "[";
@@ -211,12 +158,9 @@
               row "Tab + ${lib.optionalString cmd "Cmd + "}${lib.optionalString opt "Option + "}${keyLabels.${key} or key}";
           in
             lib.mapAttrsToList (key: shortcut: tabRow {} key shortcut.desc) mainShortcuts
-            ++ lib.concatLists (lib.mapAttrsToList (name: action:
-              lib.mapAttrsToList (key: dir: tabRow action key windowShortcuts.${name}.${dir}.desc) directions)
-            actions)
-            ++ lib.concatLists (lib.mapAttrsToList (name: send:
-              lib.mapAttrsToList (place: _: tabRow send places.${place}.aerospace sendShortcuts.${name}.${place}.desc) send.spares)
-            sends)
+            ++ lib.concatMap (thumb:
+              lib.mapAttrsToList (key: shortcut: tabRow thumb key shortcut.desc) thumb.shortcuts)
+            thumbs
             ++ [
               (row "Tab + g, letter or 1-9" "Go to that workspace")
               (row "Tab + g, Cmd + the same" "Send window to that workspace, follow")
@@ -319,18 +263,6 @@
             lib.mapAttrs' (key: shortcut:
               lib.nameValuePair (reserved.${key}.aerospace or key) shortcut.run)
             mainShortcuts
-            # Karabiner sends these for Tab + thumb + hjkl.
-            // lib.concatMapAttrs (name: action:
-              lib.mapAttrs' (key: spareKey:
-                lib.nameValuePair spareKey windowShortcuts.${name}.${directions.${key}}.run)
-              action.aerospace)
-            actions
-            # And these for Tab + thumb + [ ] n p f b.
-            // lib.concatMapAttrs (name: send:
-              lib.mapAttrs' (place: spare:
-                lib.nameValuePair spare.aerospace sendShortcuts.${name}.${place}.run)
-              send.spares)
-            sends
             |> lib.mapAttrs' (name: value: {
               name = "ctrl-alt-cmd-shift-${name}";
               inherit value;

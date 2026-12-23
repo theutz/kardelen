@@ -1,88 +1,133 @@
 # Window actions picked by the left thumb while Tab (Hyper) is held.
-# karabiner.nix turns thumb + a key into Hyper + one of these spare keys, and
-# aerospace.nix binds the same keys. A hint shows before the second key is
-# pressed, so it names what the thumb does with hjkl and with `places`.
-let
-  keys = h: j: k: l: {inherit h j k l;};
-  spare = aerospace: karabiner: {inherit aerospace karabiner;};
+# karabiner.nix sends each `run` to the relay in aerospace.nix, which has
+# AeroSpace run it. Shortcuts use AeroSpace's names for keys.
+{
+  config,
+  lib,
+}: let
+  directions = {
+    h = {
+      dir = "left";
+      where = "to the left";
+    };
+    j = {
+      dir = "down";
+      where = "below";
+    };
+    k = {
+      dir = "up";
+      where = "above";
+    };
+    l = {
+      dir = "right";
+      where = "to the right";
+    };
+  };
+  eachDirection = command: verb:
+    lib.mapAttrs (_: {
+      dir,
+      where,
+    }: {
+      run = "${command} ${dir}";
+      desc = "${verb} with the window ${where}";
+    })
+    directions;
+
+  used = "list-workspaces --monitor all --empty no";
+  all = "list-workspaces --monitor all";
+  sendWindow = flags: note:
+    lib.mapAttrs (_: {
+      run,
+      to,
+    }: {
+      inherit run;
+      desc = "Send window to ${to}, ${note}";
+    }) {
+      leftSquareBracket = {
+        run = "move-node-to-monitor --wrap-around ${flags}prev";
+        to = "previous monitor";
+      };
+      rightSquareBracket = {
+        run = "move-node-to-monitor --wrap-around ${flags}next";
+        to = "next monitor";
+      };
+      p = {
+        run = "${used} | move-node-to-workspace --wrap-around --stdin ${flags}prev";
+        to = "previous workspace in use";
+      };
+      n = {
+        run = "${used} | move-node-to-workspace --wrap-around --stdin ${flags}next";
+        to = "next workspace in use";
+      };
+      b = {
+        run = "${all} | move-node-to-workspace --wrap-around --stdin ${flags}prev";
+        to = "previous workspace, even if empty";
+      };
+      f = {
+        run = "${all} | move-node-to-workspace --wrap-around --stdin ${flags}next";
+        to = "next workspace, even if empty";
+      };
+    };
 in {
-  directions = keys "left" "down" "up" "right";
+  relaySocket = "${config.xdg.stateHome}/aerospace-relay.sock";
 
   # macOS keeps Hyper + / for system diagnostics, and AeroSpace never sees it.
-  # Karabiner sends these keys instead. The keypad / and . count as the main
-  # ones there, so they can't be spare keys either.
-  reserved = {
-    slash = spare "keypad9" "keypad_9";
+  # Karabiner sends this key instead, which Apple keyboards don't have.
+  reserved.slash = {
+    aerospace = "f20";
+    karabiner = "f20";
   };
 
-  actions = {
-    move = {
+  # A key left out acts as if no thumb key were held. The hint shows before the
+  # second key is pressed, so it covers all of a thumb's shortcuts.
+  thumbs = [
+    {
       cmd = true;
       opt = false;
       hint = "Move";
-      aerospace = keys "left" "down" "up" "right";
-      karabiner = keys "left_arrow" "down_arrow" "up_arrow" "right_arrow";
-    };
-    swap = {
-      cmd = true;
-      opt = true;
-      hint = "Swap / Workspace";
-      aerospace = keys "keypad1" "keypad2" "keypad3" "keypad4";
-      karabiner = keys "keypad_1" "keypad_2" "keypad_3" "keypad_4";
-    };
-    join = {
+      shortcuts =
+        {
+          h = {
+            run = "move left --boundaries all-monitors-outer-frame --boundaries-action create-implicit-container";
+            desc = "Move the window left";
+          };
+          j = {
+            run = "move down --boundaries all-monitors-outer-frame --boundaries-action fail || move-node-to-workspace --focus-follows-window next";
+            desc = "Move the window down, or to the next workspace";
+          };
+          k = {
+            run = "move up --boundaries all-monitors-outer-frame --boundaries-action fail || move-node-to-workspace --focus-follows-window prev";
+            desc = "Move the window up, or to the previous workspace";
+          };
+          l = {
+            run = "move right --boundaries all-monitors-outer-frame --boundaries-action create-implicit-container";
+            desc = "Move the window right";
+          };
+        }
+        // sendWindow "--focus-follows-window " "follow";
+    }
+    {
       cmd = false;
       opt = true;
       hint = "Join / Send away";
-      aerospace = keys "keypad5" "keypad6" "keypad7" "keypad8";
-      karabiner = keys "keypad_5" "keypad_6" "keypad_7" "keypad_8";
-    };
-  };
-
-  # Keys that go somewhere: alone they take you, with a thumb key they send.
-  places = {
-    prevMonitor = spare "leftSquareBracket" "open_bracket";
-    nextMonitor = spare "rightSquareBracket" "close_bracket";
-    prevWorkspace = spare "p" "p";
-    nextWorkspace = spare "n" "n";
-    prevAnyWorkspace = spare "b" "b";
-    nextAnyWorkspace = spare "f" "f";
-  };
-
-  # What goes there, by thumb. A place left out acts as if no thumb key were
-  # held.
-  sends = {
-    follow = {
-      cmd = true;
-      opt = false;
-      spares = {
-        prevMonitor = spare "keypad0" "keypad_0";
-        nextMonitor = spare "keypadPlus" "keypad_plus";
-        prevWorkspace = spare "keypadMinus" "keypad_hyphen";
-        nextWorkspace = spare "keypadMultiply" "keypad_asterisk";
-        prevAnyWorkspace = spare "keypadClear" "keypad_num_lock";
-        nextAnyWorkspace = spare "f13" "f13";
-      };
-    };
-    stay = {
-      cmd = false;
-      opt = true;
-      spares = {
-        prevMonitor = spare "keypadEnter" "keypad_enter";
-        nextMonitor = spare "keypadEqual" "keypad_equal_sign";
-        prevWorkspace = spare "f16" "f16";
-        nextWorkspace = spare "f17" "f17";
-        prevAnyWorkspace = spare "f15" "f15";
-        nextAnyWorkspace = spare "f20" "f20";
-      };
-    };
-    workspace = {
+      shortcuts = eachDirection "join-with" "Join" // sendWindow "" "stay";
+    }
+    {
       cmd = true;
       opt = true;
-      spares = {
-        prevMonitor = spare "f18" "f18";
-        nextMonitor = spare "f19" "f19";
-      };
-    };
-  };
+      hint = "Swap / Workspace";
+      shortcuts =
+        eachDirection "swap" "Swap"
+        // {
+          leftSquareBracket = {
+            run = "move-workspace-to-monitor --wrap-around prev";
+            desc = "Send whole workspace to previous monitor";
+          };
+          rightSquareBracket = {
+            run = "move-workspace-to-monitor --wrap-around next";
+            desc = "Send whole workspace to next monitor";
+          };
+        };
+    }
+  ];
 }

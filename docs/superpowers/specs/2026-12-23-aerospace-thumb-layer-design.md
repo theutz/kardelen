@@ -1,6 +1,7 @@
 # AeroSpace thumb layer: design
 
 Status: approved 2026-12-23. The Karabiner move test passed the same day.
+The spare keys below were later replaced by `2026-12-23-aerospace-relay-design.md`.
 
 ## Why
 

@@ -35,8 +35,8 @@ Unchanged: Tab + Cmd + `hjkl` still takes you along at a screen edge, `n` and
 
 ## Left to the builder
 
-- Karabiner sends fourteen more spare keys for the new combinations, from F13-F20
-  and the unused keypad keys.
+- How the combinations reach AeroSpace: at first as spare keys, now through the
+  relay in `2026-12-23-aerospace-relay-design.md`.
 - Combinations not in the table act as if no thumb key were held.
 - The hints appear before the second key, so each names both meanings: Cmd
   "Move", Option "Join / Send away", Cmd + Option "Swap / Workspace".

@@ -9,9 +9,10 @@
       configFile = lib.escapeShellArg "${config.xdg.configHome}/karabiner/karabiner.json";
 
       # Tab held is Hyper. The left thumb then picks what other keys do; see
-      # docs/superpowers/specs/2026-12-23-aerospace-thumb-layer-design.md
-      # and 2026-12-23-aerospace-send-windows-design.md.
-      inherit (import ./_window-actions.nix) actions places reserved sends;
+      # docs/superpowers/specs/2026-12-23-aerospace-thumb-layer-design.md,
+      # 2026-12-23-aerospace-send-windows-design.md and
+      # 2026-12-23-aerospace-relay-design.md.
+      inherit (import ./_window-actions.nix {inherit config lib;}) relaySocket reserved thumbs;
 
       setVar = name: value: {set_variable = {inherit name value;};};
       whenVar = name: on: {
@@ -31,7 +32,7 @@
         (whenVar "thumb_opt" opt)
       ];
       hintFor = cmd: opt:
-        (lib.findFirst (action: action.cmd == cmd && action.opt == opt) null (lib.attrValues actions)).hint;
+        (lib.findFirst (thumb: thumb.cmd == cmd && thumb.opt == opt) null thumbs).hint;
       showHint = text: {
         set_notification_message = {
           id = "aerospace-action";
@@ -97,12 +98,11 @@
         modifiers = ["left_command" "left_control" "left_option" "left_shift"];
       };
 
-      # With Tab held, send Hyper + a spare key in place of the key pressed.
-      spareKeyRule = conditions: key: spareKey: {
+      whenHeld = conditions: key: event: {
         type = "basic";
         from = from key;
         conditions = [(whenVar "hyper_held" true)] ++ conditions;
-        to = [(hyper spareKey)];
+        to = [event];
       };
 
       # Tab + g puts AeroSpace in its workspace mode. `picking` notes that until
@@ -145,9 +145,21 @@
           }
         ];
 
-      directionRules = action: lib.mapAttrsToList (spareKeyRule (whenThumbs action)) action.karabiner;
-      sendRules = send:
-        lib.mapAttrsToList (place: spare: spareKeyRule (whenThumbs send) places.${place}.karabiner spare.karabiner) send.spares;
+      # AeroSpace can't tell these from plain Tab shortcuts, as Hyper already has
+      # Cmd and Option in it. So no key is sent, only the command to run.
+      karabinerKeys = {
+        leftSquareBracket = "open_bracket";
+        rightSquareBracket = "close_bracket";
+      };
+      shortcutRules = thumb:
+        lib.mapAttrsToList (key: shortcut:
+          whenHeld (whenThumbs thumb) (karabinerKeys.${key} or key) {
+            send_user_command = {
+              endpoint = relaySocket;
+              payload = {inherit (shortcut) run;};
+            };
+          })
+        thumb.shortcuts;
     in {
       # Karabiner can miss a switch rewriting its config, and keeps running the
       # old rules. Restart its user server, which reloads the config, but only
@@ -215,7 +227,7 @@
                         opt = false;
                       }
                     ]
-                    ++ lib.attrValues actions);
+                    ++ thumbs);
                 }
                 {
                   # Before the rules below, which use some of the same keys.
@@ -223,7 +235,7 @@
                   manipulators = pickingRules;
                 }
                 {
-                  description = "Hold Tab + left Cmd/Option + hjkl: move, swap or join windows";
+                  description = "Hold Tab + left Cmd/Option + a key: move, swap, join or send windows";
                   manipulators =
                     thumbRules {
                       key = "left_command";
@@ -237,15 +249,11 @@
                       otherVar = "thumb_cmd";
                       hint = hintFor false true;
                     }
-                    ++ lib.concatMap directionRules (lib.attrValues actions);
-                }
-                {
-                  description = "Hold Tab + left Cmd/Option + [ ] n p f b: send windows and workspaces";
-                  manipulators = lib.concatMap sendRules (lib.attrValues sends);
+                    ++ lib.concatMap shortcutRules thumbs;
                 }
                 {
                   description = "Tab + /: search AeroSpace shortcuts (macOS reserves Hyper + /)";
-                  manipulators = lib.mapAttrsToList (key: spare: spareKeyRule [] key spare.karabiner) reserved;
+                  manipulators = lib.mapAttrsToList (key: spare: whenHeld [] key (hyper spare.karabiner)) reserved;
                 }
                 {
                   description = "Block Tab + . and Tab + , (macOS collects diagnostics on Hyper + them)";
