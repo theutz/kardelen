@@ -37,13 +37,26 @@ each session, in a nushell `tui` table instead of `input list`.
   box, then quits.
 - **Ranking:** `tui search` filters but does not rank, so `zs` orders matches
   itself: names starting with the query, then containing it, then other fuzzy
-  matches, newest first within each.
+  matches, keeping the list order within each.
 - **No match:** Enter closes the picker without switching.
 - **Unchanged:** the "No other sessions" message, switching inside Zellij, and
   attaching outside it.
 
 Known trade-off: arrow keys do not move the table highlight while the search
 box has focus.
+
+## Added after testing: order by activity
+
+- **Order:** most recently active first, so plain Enter goes to the other
+  session used last. An `active` column (`2m`, `3h`, `1d 5h`) replaces
+  `created`.
+- **Source:** `last_used_at` in Zellij's `session_index.sqlite`, which Zellij
+  updates on input and on attach or detach. `zellij ls` does not show it.
+- **Fallback:** the index is internal to Zellij and may change. If it is
+  missing, empty or unreadable, the picker shows `created`, newest first. A
+  session missing from the index goes last, with `-`.
+
+This replaces the earlier rule of using only `zellij ls` data.
 
 ## Checks
 

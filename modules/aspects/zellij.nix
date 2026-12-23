@@ -10,9 +10,10 @@
       inputs',
       ...
     }: let
-      # Fuzzy session switcher showing each session's state and age. Uses the
-      # CLI instead of the session-manager plugin, so it never opens the inbox
-      # or previews panes, and switching doesn't mark attention items as seen.
+      # Fuzzy session switcher showing each session's state and activity. Uses
+      # the CLI instead of the session-manager plugin, so it never opens the
+      # inbox or previews panes, and switching doesn't mark attention items as
+      # seen.
       zs =
         pkgs.writers.writeNuBin "zs" {
           makeWrapperArgs = [
@@ -35,6 +36,52 @@
                 state: (if ($s.note | default "" | str starts-with "EXITED") { "exited" } else { "live" })
                 created: ($s.age | split row " " | first 2 | str join " ")
               } }
+          }
+
+          # Seconds since last use, as "just now", "5m", "3h" or "2d 4h".
+          def format-age [secs: int]: nothing -> string {
+            let days = $secs // 86400
+            let hours = $secs mod 86400 // 3600
+            if $secs < 60 {
+              "just now"
+            } else if $secs < 3600 {
+              $"($secs // 60)m"
+            } else if $days == 0 {
+              $"($hours)h"
+            } else if $hours == 0 {
+              $"($days)d"
+            } else {
+              $"($days)d ($hours)h"
+            }
+          }
+
+          # Most recently used first, with `active` in place of `created`.
+          # Sessions missing from the index go last.
+          def by-activity [used: table, now: datetime]: table -> table {
+            let now_secs = ($now | into int) // 1_000_000_000
+            $in
+            | each {|s|
+                let at = $used | where name == $s.session | get 0?.last_used_at
+                {
+                  session: $s.session
+                  state: $s.state
+                  active: (if $at == null { "-" } else { format-age ($now_secs - $at) })
+                  key: (0 - ($at | default 0))
+                }
+              }
+            | sort-by key
+            | reject key
+          }
+
+          # Zellij notes when each session last got input in an index that
+          # `zellij ls` doesn't show. It is internal to Zellij, so if it is
+          # missing or has changed, keep the list as it was.
+          def order-sessions [index: string]: table -> table {
+            let sessions = $in
+            try {
+              let used = open $index | query db "SELECT name, last_used_at FROM sessions"
+              if ($used | is-empty) { $sessions } else { $sessions | by-activity $used (date now) }
+            } catch { $sessions }
           }
 
           # `tui search --fuzzy` filters but keeps list order, so rank here:
@@ -75,6 +122,8 @@
             # Zellij exits 1 when there are no sessions at all.
             let ls = zellij list-sessions --no-formatting --reverse | complete
             let sessions = if $ls.exit_code == 0 { $ls.stdout | lines | parse-sessions } else { [] }
+            let index = "~/Library/Caches/org.Zellij-Contributors.Zellij/contract_version_1/session_index.sqlite"
+            let sessions = $sessions | order-sessions ($index | path expand)
 
             if ($sessions | is-empty) {
               print "No other sessions"
