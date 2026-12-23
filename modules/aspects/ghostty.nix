@@ -14,7 +14,15 @@
     }: {
       programs.ghostty = {
         enable = true;
-        package = pkgs.ghostty-bin;
+        # On darwin the app comes from the Homebrew cask (see homebrew.nix):
+        # nixpkgs' ghostty-bin bundle fails `codesign --verify` ("code or
+        # signature have been modified"), so macOS never grants it the
+        # microphone (TCC). Home Manager only writes the config there, and no
+        # second Ghostty.app lands in ~/Applications/Home Manager Apps.
+        package =
+          if pkgs.stdenv.hostPlatform.isDarwin
+          then null
+          else pkgs.ghostty-bin;
         settings = {
           font-family = "BlexMono Nerd Font Propo";
           font-size = 16;

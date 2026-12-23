@@ -57,6 +57,7 @@
           "etcher"
           "fastmail"
           "figma"
+          "ghostty"
           "google-chrome"
           "karabiner-elements"
           "marked-app"
