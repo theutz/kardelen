@@ -7,6 +7,7 @@
     includes = [den.aspects.mutable-config];
 
     homeManager = {
+      config,
       inputs',
       pkgs,
       lib,
@@ -75,6 +76,10 @@
       };
     in {
       home.packages = [inputs'.tuxedo.packages.default];
+
+      # The main list everywhere (CLI, Claude's tuxedo-cli skill, the TUI),
+      # unless a directory has its own todo.txt, which tuxedo prefers.
+      home.sessionVariables.TODO_DIR = "${config.home.homeDirectory}/todo";
 
       xdg.configFile =
         lib.mapAttrs' (variant: name: {
