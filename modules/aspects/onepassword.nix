@@ -1,8 +1,9 @@
 {
   den.aspects.onepassword = {
     # The 1Password app stays a Homebrew cask (see homebrew.nix): its browser
-    # integration needs it in /Applications. nix-darwin installs `op` as a
-    # setgid wrapper in /usr/local/bin, which the app's CLI integration requires.
+    # integration needs it in /Applications. nix-darwin copies the signed `op`
+    # binary to /usr/local/bin (not a store symlink), as the app's CLI
+    # integration requires.
     darwin = {lib, ...}: {
       programs._1password.enable = true;
 
