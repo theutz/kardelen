@@ -40,7 +40,7 @@ x 2026-12-22 2026-12-22 Move resvg to nix +brew2nix @cli change:tokwxoqx status:
 x 2026-12-22 2026-12-22 Move revdiff to nix +brew2nix @cli change:tokwxoqx status:done
 x 2026-12-22 2026-12-22 Move tree-sitter-cli to nix +brew2nix @cli change:tokwxoqx status:done
 x 2026-12-23 2026-12-22 Move zimfw to nix +brew2nix @cli change:rwkuyouy decision:dropped-unused status:done
-2026-12-22 Move dark-mode to nix +brew2nix @cli
+x 2026-12-23 2026-12-22 Move dark-mode to nix +brew2nix @cli change:smllltqy decision:dropped-unused status:done
 x 2026-12-23 2026-12-22 Move tinty to nix +brew2nix @cli change:rwkuyouy decision:dropped-unused status:done
 x 2026-12-22 2026-12-22 Move go toolchain to nix +brew2nix @toolchain change:lwoktkul status:done
 x 2026-12-22 2026-12-22 Move node toolchain to nix +brew2nix @toolchain change:wynkzryw pri:B status:done

@@ -13,16 +13,6 @@
           cleanup = "zap";
         };
 
-        taps = [
-          {
-            name = "neurosnap/tap";
-            trusted = true;
-          }
-        ];
-
-        brews = [
-          "dark-mode"
-        ];
         casks = [
           "1password"
           "1password-cli"

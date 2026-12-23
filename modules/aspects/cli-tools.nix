@@ -22,6 +22,7 @@
         rsync
         unzip
         wget
+        zmx
         # keep-sorted end
       ];
     };
