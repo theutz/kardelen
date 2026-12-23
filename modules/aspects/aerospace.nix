@@ -153,6 +153,8 @@
               nextMonitor = "next monitor";
               prevWorkspace = "previous workspace in use";
               nextWorkspace = "next workspace in use";
+              prevAnyWorkspace = "previous workspace, even if empty";
+              nextAnyWorkspace = "next workspace, even if empty";
             };
             sendWindow = flags: note:
               lib.mapAttrs (place: run: {
@@ -163,6 +165,8 @@
                 nextMonitor = "move-node-to-monitor --wrap-around ${flags}next";
                 prevWorkspace = "list-workspaces --monitor all --empty no | move-node-to-workspace --wrap-around --stdin ${flags}prev";
                 nextWorkspace = "list-workspaces --monitor all --empty no | move-node-to-workspace --wrap-around --stdin ${flags}next";
+                prevAnyWorkspace = "list-workspaces --monitor all | move-node-to-workspace --wrap-around --stdin ${flags}prev";
+                nextAnyWorkspace = "list-workspaces --monitor all | move-node-to-workspace --wrap-around --stdin ${flags}next";
               };
           in {
             follow = sendWindow "--focus-follows-window " "follow";
@@ -321,7 +325,7 @@
                 lib.nameValuePair spareKey windowShortcuts.${name}.${directions.${key}}.run)
               action.aerospace)
             actions
-            # And these for Tab + thumb + [ ] n p.
+            # And these for Tab + thumb + [ ] n p f b.
             // lib.concatMapAttrs (name: send:
               lib.mapAttrs' (place: spare:
                 lib.nameValuePair spare.aerospace sendShortcuts.${name}.${place}.run)

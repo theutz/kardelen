@@ -240,7 +240,7 @@
                     ++ lib.concatMap directionRules (lib.attrValues actions);
                 }
                 {
-                  description = "Hold Tab + left Cmd/Option + [ ] n p: send windows and workspaces";
+                  description = "Hold Tab + left Cmd/Option + [ ] n p f b: send windows and workspaces";
                   manipulators = lib.concatMap sendRules (lib.attrValues sends);
                 }
                 {

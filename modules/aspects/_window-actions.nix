@@ -9,7 +9,8 @@ in {
   directions = keys "left" "down" "up" "right";
 
   # macOS keeps Hyper + / for system diagnostics, and AeroSpace never sees it.
-  # Karabiner sends these keys instead.
+  # Karabiner sends these keys instead. The keypad / and . count as the main
+  # ones there, so they can't be spare keys either.
   reserved = {
     slash = spare "keypad9" "keypad_9";
   };
@@ -44,6 +45,8 @@ in {
     nextMonitor = spare "rightSquareBracket" "close_bracket";
     prevWorkspace = spare "p" "p";
     nextWorkspace = spare "n" "n";
+    prevAnyWorkspace = spare "b" "b";
+    nextAnyWorkspace = spare "f" "f";
   };
 
   # What goes there, by thumb. A place left out acts as if no thumb key were
@@ -57,6 +60,8 @@ in {
         nextMonitor = spare "keypadPlus" "keypad_plus";
         prevWorkspace = spare "keypadMinus" "keypad_hyphen";
         nextWorkspace = spare "keypadMultiply" "keypad_asterisk";
+        prevAnyWorkspace = spare "keypadClear" "keypad_num_lock";
+        nextAnyWorkspace = spare "f13" "f13";
       };
     };
     stay = {
@@ -67,6 +72,8 @@ in {
         nextMonitor = spare "keypadEqual" "keypad_equal_sign";
         prevWorkspace = spare "f16" "f16";
         nextWorkspace = spare "f17" "f17";
+        prevAnyWorkspace = spare "f15" "f15";
+        nextAnyWorkspace = spare "f20" "f20";
       };
     };
     workspace = {

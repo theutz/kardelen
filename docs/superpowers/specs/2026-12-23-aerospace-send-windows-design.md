@@ -13,8 +13,8 @@ with the window, the keys follow no pattern, and one of them needs Shift.
 
 The thumb picks what goes, as it already does for `hjkl`.
 
-| Tab + thumb  | `]` / `[` (next / previous monitor) | `n` / `p` (next / previous workspace) |
-| ------------ | ----------------------------------- | ------------------------------------- |
+| Tab + thumb  | `]` / `[` (next / previous monitor) | `n` / `p` (next / previous workspace in use), `f` / `b` (the same, even if empty) |
+| ------------ | ----------------------------------- | --------------------------------------------------------------------------------- |
 | none         | you go                              | you go                                |
 | Cmd          | the window goes, you follow         | the window goes, you follow           |
 | Option       | the window goes, you stay           | the window goes, you stay             |
@@ -27,12 +27,15 @@ The thumb picks what goes, as it already does for `hjkl`.
 - Workspaces 1 and 9 are no longer pinned to a monitor.
 - Removed: Tab + `m`, Tab + `\` and Tab + `q` then Shift + letter.
 
+Sending with `f` and `b` was added after trying it: `n` and `p` alone could not
+reach an empty workspace.
+
 Unchanged: Tab + Cmd + `hjkl` still takes you along at a screen edge, `n` and
 `p` skip empty workspaces, and `b` and `f` include them.
 
 ## Left to the builder
 
-- Karabiner sends ten more spare keys for the new combinations, from F13-F20
+- Karabiner sends fourteen more spare keys for the new combinations, from F13-F20
   and the unused keypad keys.
 - Combinations not in the table act as if no thumb key were held.
 - The hints appear before the second key, so each names both meanings: Cmd
