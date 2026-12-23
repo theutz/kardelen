@@ -46,6 +46,21 @@
         "type": "github"
       }
     },
+    "crane": {
+      "locked": {
+        "lastModified": 1779130139,
+        "narHash": "sha256-BLrtr42azquO7MdGFU5a7KiMl3YpFlTeIXqy1fT5GlQ=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "edb38893982a3338972bb4a2ec7ce7c29ba10fd9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
     "darwin": {
       "inputs": {
         "nixpkgs": "nixpkgs"
@@ -513,6 +528,28 @@
         "type": "github"
       }
     },
+    "purple": {
+      "inputs": {
+        "crane": "crane",
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay"
+      },
+      "locked": {
+        "lastModified": 1797929047,
+        "narHash": "sha256-UH0HRUoNuUr2nRmZIrx9AplUL8zoHRdDMox0gZotP9g=",
+        "owner": "erickochen",
+        "repo": "purple",
+        "rev": "064c0b6331059ee28783757c4d069ebea9f628a6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "erickochen",
+        "repo": "purple",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "darwin": "darwin",
@@ -529,6 +566,7 @@
         "nixpkgs": "nixpkgs_3",
         "nvf": "nvf",
         "pkgs-by-name": "pkgs-by-name",
+        "purple": "purple",
         "rose-pine-helix": "rose-pine-helix",
         "rose-pine-tm-theme": "rose-pine-tm-theme",
         "rose-pine-zellij": "rose-pine-zellij",
@@ -581,6 +619,27 @@
       "original": {
         "owner": "rose-pine",
         "repo": "zellij",
+        "type": "github"
+      }
+    },
+    "rust-overlay": {
+      "inputs": {
+        "nixpkgs": [
+          "purple",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1777864665,
+        "narHash": "sha256-oE4lnjiBa3uE+dP9jM0jFzofP1xYIlK6IQBjLfWjH04=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "669151bbc7f2416b622af2f48e9136e2c9da5530",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
         "type": "github"
       }
     },

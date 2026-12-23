@@ -49,9 +49,9 @@ x 2026-12-22 2026-12-22 Move ruby toolchain to nix +brew2nix @toolchain change:l
 x 2026-12-22 2026-12-22 Move rust toolchain to nix +brew2nix @toolchain change:lwoktkul status:done
 x 2026-12-22 2026-12-22 Move php and composer toolchain to nix +brew2nix @toolchain change:syvmnwwp pri:B status:done
 x 2026-12-22 2026-12-22 Move dotnet toolchain to nix +brew2nix @toolchain change:lwoktkul status:done
-2026-12-22 Package rift locally or keep in brew +brew2nix @tap
-2026-12-22 Package purple locally or keep in brew +brew2nix @tap
-2026-12-22 Package bloom locally or keep in brew +brew2nix @tap note:brew-go-kept-as-bloom-build-dep
+x 2026-12-23 2026-12-22 Package rift locally or keep in brew +brew2nix @tap change:vxzokoqx decision:dropped-unused status:done
+x 2026-12-23 2026-12-22 Package purple locally or keep in brew +brew2nix @tap change:vxzokoqx decision:upstream-flake status:done
+x 2026-12-23 2026-12-22 Package bloom locally or keep in brew +brew2nix @tap note:brew-go-kept-as-bloom-build-dep change:vxzokoqx decision:dropped-unused status:done
 x 2026-12-22 2026-12-22 Evaluate karabiner-elements cask for nix +brew2nix @cask decision:stays-in-brew pri:B status:done
 2026-12-22 Evaluate signal cask for nix +brew2nix @cask
 2026-12-22 Evaluate element cask for nix +brew2nix @cask

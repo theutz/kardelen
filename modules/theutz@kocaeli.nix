@@ -30,6 +30,7 @@
       den.aspects.node
       den.aspects.nushell
       den.aspects.php
+      den.aspects.purple
       den.aspects.python
       den.aspects.ripgrep
       den.aspects.ruby

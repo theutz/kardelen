@@ -15,37 +15,13 @@
 
         taps = [
           {
-            name = "acsandmann/tap";
-            trusted = true;
-          }
-          {
-            name = "erickochen/purple";
-            trusted = true;
-          }
-          {
             name = "neurosnap/tap";
-            trusted = true;
-          }
-          {
-            name = "rose-pine/tap";
             trusted = true;
           }
         ];
 
         brews = [
           "dark-mode"
-          {
-            name = "acsandmann/tap/rift";
-            trusted = true;
-          }
-          {
-            name = "erickochen/purple/purple";
-            trusted = true;
-          }
-          {
-            name = "rose-pine/tap/bloom";
-            trusted = true;
-          }
         ];
         casks = [
           "1password"
