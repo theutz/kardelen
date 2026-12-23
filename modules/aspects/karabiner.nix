@@ -55,10 +55,12 @@
           "basic.to_if_held_down_threshold_milliseconds" = 10;
         };
         to_if_alone = [{key_code = "tab";}];
+        # Not in to_if_held_down: any key pressed before the threshold cancels
+        # that, and Tab + Cmd + h would become Cmd + h.
+        to = [(setVar "hyper_held" 1)];
         # Hyper goes last: only the last event stays held.
         to_if_held_down =
-          [(setVar "hyper_held" 1)]
-          ++ lib.optional (thumbs ? hint) (showHint thumbs.hint)
+          lib.optional (thumbs ? hint) (showHint thumbs.hint)
           ++ [
             {
               key_code = "left_command";
@@ -68,8 +70,9 @@
         to_after_key_up = [(setVar "hyper_held" 0) (showHint "")];
       };
 
-      # With Tab held a thumb key only picks the action. Otherwise it stays a
-      # normal modifier, but is noted in case Tab follows.
+      # A thumb key is noted in case Tab is or gets held, and always stays a
+      # normal modifier: Hyper contains it anyway, and it must still be down
+      # if Tab is released first.
       thumbRules = {
         key,
         var,
@@ -80,13 +83,13 @@
           type = "basic";
           from = from key;
           inherit conditions;
-          to = [(setVar var 1)] ++ events;
+          to = [(setVar var 1)] ++ events ++ [{key_code = key;}];
           to_after_key_up = [(setVar var 0) (showHint "")];
         };
       in [
         (rule [(whenVar "hyper_held" true) (whenVar otherVar true)] [(showHint (hintFor true true))])
         (rule [(whenVar "hyper_held" true) (whenVar otherVar false)] [(showHint hint)])
-        (rule [(whenVar "hyper_held" false)] [{key_code = key;}])
+        (rule [(whenVar "hyper_held" false)] [])
       ];
 
       # With Tab held, send Hyper + a spare key in place of the key pressed.
