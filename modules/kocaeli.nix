@@ -16,6 +16,7 @@
       den.aspects.bash
       den.aspects.ghostty
       den.aspects.finicky
+      den.aspects.onepassword
     ];
 
     users.theutz = {
