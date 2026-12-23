@@ -20,6 +20,7 @@
       den.aspects.ghostty
       den.aspects.git
       den.aspects.go
+      den.aspects.hut
       den.aspects.jankyborders
       den.aspects.jq
       den.aspects.jujutsu

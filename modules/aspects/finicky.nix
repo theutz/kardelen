@@ -1,4 +1,4 @@
-{inputs, ...}: {
+{
   den.aspects.finicky = {
     darwin.homebrew.casks = ["finicky"];
 
@@ -9,17 +9,11 @@
     }: let
       secret = config.sops.secrets."finicky.json";
     in {
-      imports = [inputs.sops-nix.homeManagerModules.sops];
-
-      sops = {
-        age.keyFile = "${config.xdg.configHome}/sops/age/keys.txt";
-
-        # Edit with `sops secrets/finicky.json`.
-        secrets."finicky.json" = {
-          sopsFile = ../../secrets/finicky.json;
-          format = "json";
-          key = ""; # the whole file
-        };
+      # Edit with `sops secrets/finicky.json`.
+      sops.secrets."finicky.json" = {
+        sopsFile = ../../secrets/finicky.json;
+        format = "json";
+        key = ""; # the whole file
       };
 
       # The import must be absolute: Finicky resolves this file's symlink into

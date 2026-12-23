@@ -11,7 +11,6 @@
         doggo
         glow
         hivemind
-        hut
         just
         linode-cli
         mtr
