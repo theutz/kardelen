@@ -14,15 +14,11 @@
     }: {
       programs.ghostty = {
         enable = true;
-        # On darwin the app comes from the Homebrew cask (see homebrew.nix):
-        # nixpkgs' ghostty-bin bundle fails `codesign --verify` ("code or
-        # signature have been modified"), so macOS never grants it the
-        # microphone (TCC). Home Manager only writes the config there, and no
-        # second Ghostty.app lands in ~/Applications/Home Manager Apps.
-        package =
-          if pkgs.stdenv.hostPlatform.isDarwin
-          then null
-          else pkgs.ghostty-bin;
+        # From nixpkgs, not the Homebrew cask, so a fresh machine has its
+        # terminal before Homebrew is installed. The bundle passes codesign;
+        # the microphone (TCC) prompt only needs a process launched from the
+        # current Ghostty: restart Zellij servers started from an older copy.
+        package = pkgs.ghostty-bin;
         settings = {
           font-family = "BlexMono Nerd Font Propo";
           font-size = 16;

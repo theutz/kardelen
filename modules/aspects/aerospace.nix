@@ -1,6 +1,10 @@
 {
   den.aspects.aerospace = {
-    homeManager = {lib, ...}: {
+    homeManager = {
+      pkgs,
+      lib,
+      ...
+    }: {
       programs.aerospace = {
         enable = true;
 
@@ -63,9 +67,9 @@
           enable-normalization-opposite-orientation-for-nested-containers = true;
 
           exec = {
-            # The Ghostty cask installs no CLI on PATH; its binary lives in the
-            # app bundle.
-            env-vars.PATH = "/Applications/Ghostty.app/Contents/MacOS";
+            env-vars.PATH = lib.makeBinPath [
+              pkgs.ghostty-bin
+            ];
             inherit-env-vars = true;
           };
           focus-follows-mouse = {enabled = false;};
