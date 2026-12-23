@@ -2,6 +2,33 @@
   den.aspects.karabiner = {
     includes = [den.aspects.mutable-config];
     homeManager = {
+      config,
+      lib,
+      ...
+    }: let
+      configFile = lib.escapeShellArg "${config.xdg.configHome}/karabiner/karabiner.json";
+    in {
+      # Karabiner can miss a switch rewriting its config, and keeps running the
+      # old rules. Restart its user server, which reloads the config, but only
+      # when the file changed: the restart briefly drops all remapping.
+      home.activation.karabinerChecksum =
+        lib.hm.dag.entryBefore ["mutableConfig"]
+        # bash
+        ''
+          karabinerBefore=$(cksum < ${configFile} 2>/dev/null || true)
+        '';
+      home.activation.reloadKarabiner =
+        lib.hm.dag.entryAfter ["mutableConfig"]
+        # bash
+        ''
+          karabinerService="gui/$UID/org.pqrs.service.agent.Karabiner-Console-User-Server-v3"
+          if [[ "$(cksum < ${configFile} 2>/dev/null || true)" != "$karabinerBefore" ]] \
+            && /bin/launchctl print "$karabinerService" >/dev/null 2>&1; then
+            run /bin/launchctl kickstart -k "$karabinerService" \
+              || warnEcho "Could not reload Karabiner; restart it manually"
+          fi
+        '';
+
       # Karabiner-Elements itself stays a Homebrew cask (see homebrew.nix): it
       # installs a system driver, and nixpkgs lags well behind it.
       #
