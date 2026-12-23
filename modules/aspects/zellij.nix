@@ -25,11 +25,11 @@
         } ''
           # One `zellij ls` line looks like:
           #   name [Created 2days 4h 11m 38s ago] (EXITED - attach to resurrect)
-          # The note at the end is missing for live sessions, and is
-          # "(current)" for this one, which is dropped.
+          # Live sessions have no note but keep the space before it. This
+          # session's note is "(current)", and it is dropped.
           def parse-sessions []: list<string> -> table {
             $in
-            | parse --regex '^(?<session>.+) \[Created (?<age>.+?) ago\](?: \((?<note>.*)\))?$'
+            | parse --regex '^(?<session>.+) \[Created (?<age>.+?) ago\] ?(?:\((?<note>.*)\))?$'
             | where {|s| $s.note != "current" }
             | each {|s| {
                 session: $s.session
