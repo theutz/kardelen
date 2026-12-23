@@ -193,6 +193,17 @@
                   manipulators = lib.mapAttrsToList (key: spare: spareKeyRule [] key spare.karabiner) reserved;
                 }
                 {
+                  description = "Block Tab + . and Tab + , (macOS collects diagnostics on Hyper + them)";
+                  manipulators =
+                    map (key: {
+                      type = "basic";
+                      from = from key;
+                      conditions = [(whenVar "hyper_held" true)];
+                      to = [{key_code = "vk_none";}];
+                    })
+                    ["period" "comma"];
+                }
+                {
                   description = "Change caps_lock to left_control if pressed with other keys, change caps_lock to escape if pressed alone.";
                   manipulators = [
                     {
