@@ -1,6 +1,7 @@
 {
   den.aspects.aerospace = {
     homeManager = {
+      config,
       pkgs,
       lib,
       ...
@@ -16,18 +17,216 @@
         settings = let
           __functor = self: fn: self |> lib.flip lib.removeAttrs ["__functor"] |> lib.mapAttrs' fn;
 
-          inherit (import ./_window-actions.nix) directions actions;
+          inherit (import ./_window-actions.nix) directions actions reserved;
 
-          # Command for each thumb action, by direction.
-          windowCommands = {
-            move = {
-              left = ["move left --boundaries all-monitors-outer-frame --boundaries-action create-implicit-container"];
-              down = ["move down --boundaries all-monitors-outer-frame --boundaries-action fail || move-node-to-workspace --focus-follows-window next"];
-              up = ["move up --boundaries all-monitors-outer-frame --boundaries-action fail || move-node-to-workspace --focus-follows-window prev"];
-              right = ["move right --boundaries all-monitors-outer-frame --boundaries-action create-implicit-container"];
+          # Main mode, by key: Tab + that key runs `run`. `desc` is what the
+          # shortcut search (Tab + /) shows.
+          mainShortcuts = {
+            h = {
+              run = "focus left --boundaries all-monitors-outer-frame --boundaries-action stop";
+              desc = "Focus the window to the left";
             };
-            swap = lib.genAttrs (lib.attrValues directions) (dir: "swap ${dir}");
-            join = lib.genAttrs (lib.attrValues directions) (dir: "join-with ${dir}");
+            j = {
+              run = "focus down --boundaries all-monitors-outer-frame --boundaries-action fail || workspace next";
+              desc = "Focus the window below, or the next workspace";
+            };
+            k = {
+              run = "focus up --boundaries all-monitors-outer-frame --boundaries-action fail || workspace prev";
+              desc = "Focus the window above, or the previous workspace";
+            };
+            l = {
+              run = "focus right --boundaries all-monitors-outer-frame --boundaries-action stop";
+              desc = "Focus the window to the right";
+            };
+            n = {
+              run = "list-workspaces --monitor all --empty no | workspace --wrap-around --stdin next";
+              desc = "Go to the next workspace that has windows";
+            };
+            p = {
+              run = "list-workspaces --monitor all --empty no | workspace --wrap-around --stdin prev";
+              desc = "Go to the previous workspace that has windows";
+            };
+            b = {
+              run = "list-workspaces --monitor all | workspace --wrap-around --stdin prev";
+              desc = "Go to the previous workspace, even if empty";
+            };
+            f = {
+              run = "list-workspaces --monitor all | workspace --wrap-around --stdin next";
+              desc = "Go to the next workspace, even if empty";
+            };
+            "0" = {
+              run = "balance-sizes";
+              desc = "Resize all windows to equal sizes";
+            };
+            equal = {
+              run = "resize smart +50";
+              desc = "Resize the window larger";
+            };
+            minus = {
+              run = "resize smart -50";
+              desc = "Resize the window smaller";
+            };
+            leftSquareBracket = {
+              run = "focus-monitor --wrap-around prev";
+              desc = "Focus the previous monitor";
+            };
+            rightSquareBracket = {
+              run = "focus-monitor --wrap-around next";
+              desc = "Focus the next monitor";
+            };
+            backslash = {
+              run = "move-workspace-to-monitor --wrap-around next";
+              desc = "Move the workspace to the next monitor";
+            };
+            e = {
+              run = "layout accordion horizontal vertical";
+              desc = "Layout: accordion (again to change direction)";
+            };
+            m = {
+              run = "move-node-to-monitor --wrap-around --focus-follows-window next";
+              desc = "Move the window to the next monitor";
+            };
+            o = {
+              run = "focus-back-and-forth || workspace-back-and-forth";
+              desc = "Go back to the last window";
+            };
+            q = {
+              run = "mode workspace";
+              desc = "Pick a workspace (then press its key, or Esc)";
+            };
+            r = {
+              run = "layout tiles horizontal vertical";
+              desc = "Layout: tiles (again to change direction)";
+            };
+            semicolon = {
+              run = "exec-and-forget ghostty";
+              desc = "Open a terminal";
+            };
+            slash = {
+              run = "exec-and-forget ${lib.getExe aerospaceKeysWindow}";
+              desc = "Open this shortcut search";
+            };
+            space = {
+              run = "fullscreen";
+              desc = "Toggle fullscreen";
+            };
+            t = {
+              run = "exec-and-forget ghostty --title=tuxedo --env=TODO_DIR=$HOME/todo -e tuxedo";
+              desc = "Open the to-do list";
+            };
+            u = {
+              run = "layout floating tiling";
+              desc = "Toggle floating";
+            };
+            z = {
+              run = "workspace-back-and-forth";
+              desc = "Go back to the last workspace";
+            };
+          };
+
+          # The same for each thumb action, by direction.
+          windowShortcuts = {
+            move = {
+              left = {
+                run = ["move left --boundaries all-monitors-outer-frame --boundaries-action create-implicit-container"];
+                desc = "Move the window left";
+              };
+              down = {
+                run = ["move down --boundaries all-monitors-outer-frame --boundaries-action fail || move-node-to-workspace --focus-follows-window next"];
+                desc = "Move the window down, or to the next workspace";
+              };
+              up = {
+                run = ["move up --boundaries all-monitors-outer-frame --boundaries-action fail || move-node-to-workspace --focus-follows-window prev"];
+                desc = "Move the window up, or to the previous workspace";
+              };
+              right = {
+                run = ["move right --boundaries all-monitors-outer-frame --boundaries-action create-implicit-container"];
+                desc = "Move the window right";
+              };
+            };
+            swap = lib.genAttrs (lib.attrValues directions) (dir: {
+              run = "swap ${dir}";
+              desc = "Swap with the window ${where.${dir}}";
+            });
+            join = lib.genAttrs (lib.attrValues directions) (dir: {
+              run = "join-with ${dir}";
+              desc = "Join with the window ${where.${dir}}";
+            });
+          };
+          where = {
+            left = "to the left";
+            down = "below";
+            up = "above";
+            right = "to the right";
+          };
+
+          keyLabels = {
+            backslash = "\\";
+            equal = "=";
+            leftSquareBracket = "[";
+            minus = "-";
+            rightSquareBracket = "]";
+            semicolon = ";";
+            slash = "/";
+            space = "Space";
+          };
+
+          # Rows show the keys to press, never the spare keys Karabiner sends.
+          # Sorted by description, so related shortcuts sit together.
+          shortcutList = let
+            row = keys: desc: {inherit keys desc;};
+          in
+            lib.mapAttrsToList (key: shortcut: row "Tab + ${keyLabels.${key} or key}" shortcut.desc) mainShortcuts
+            ++ lib.concatLists (lib.mapAttrsToList (name: action:
+              lib.mapAttrsToList (key: dir:
+                row
+                "Tab + ${lib.optionalString action.cmd "Cmd + "}${lib.optionalString action.opt "Option + "}${key}"
+                windowShortcuts.${name}.${dir}.desc)
+              directions)
+            actions)
+            ++ [
+              (row "Tab + q, letter or 1-9" "Go to that workspace")
+              (row "Tab + q, Shift + the same" "Move the window to that workspace")
+            ]
+            |> lib.sortOn (r: r.desc)
+            |> lib.concatMapStrings (r: "${r.keys}${lib.fixedWidthString (28 - lib.stringLength r.keys) " " ""}${r.desc}\n")
+            |> pkgs.writeText "aerospace-shortcuts";
+
+          aerospaceKeys = pkgs.writeShellApplication {
+            name = "aerospace-keys";
+            runtimeInputs = [pkgs.fzf];
+            # Only for looking things up: Enter and Esc both just close it.
+            text = ''
+              FZF_DEFAULT_OPTS="" fzf --layout=reverse --color=base16 --no-info \
+                --prompt='Shortcuts: ' < ${shortcutList} > /dev/null || true
+            '';
+          };
+
+          # Opens the search in the middle of the focused monitor. Ghostty only
+          # takes a position in points, so this works it out from the size
+          # that 80x24 cells have at the configured font.
+          aerospaceKeysWindow = pkgs.writeShellApplication {
+            name = "aerospace-keys-window";
+            runtimeInputs = [config.programs.aerospace.package];
+            text = ''
+              width=768 height=544
+              position=()
+              if screen=$(aerospace list-monitors --focused --format '%{monitor-appkit-nsscreen-screens-id}') &&
+                size=$(/usr/bin/osascript -l JavaScript -e '
+                  ObjC.import("AppKit");
+                  function run(argv) {
+                    const size = ObjC.unwrap($.NSScreen.screens)[argv[0] - 1].visibleFrame.size;
+                    return Math.round(size.width) + " " + Math.round(size.height);
+                  }' "$screen"); then
+                read -r screen_width screen_height <<< "$size"
+                position=(
+                  "--window-position-x=$(((screen_width - width) / 2))"
+                  "--window-position-y=$(((screen_height - height) / 2))"
+                )
+              fi
+              exec ghostty --title=aerospace-keys --window-width=80 --window-height=24 \
+                "''${position[@]}" -e ${lib.getExe aerospaceKeys}
+            '';
           };
 
           persistent-workspaces =
@@ -83,48 +282,15 @@
           key-mapping = {preset = "qwerty";};
 
           mode.main.binding =
-            ({
-                h = "focus left --boundaries all-monitors-outer-frame --boundaries-action stop";
-                j = "focus down --boundaries all-monitors-outer-frame --boundaries-action fail || workspace next";
-                k = "focus up --boundaries all-monitors-outer-frame --boundaries-action fail || workspace prev";
-                l = "focus right --boundaries all-monitors-outer-frame --boundaries-action stop";
-              }
-              # Karabiner sends these for Tab + thumb + hjkl.
-              // lib.concatMapAttrs (name: action:
-                lib.mapAttrs' (key: spareKey:
-                  lib.nameValuePair spareKey windowCommands.${name}.${directions.${key}})
-                action.aerospace)
-              actions
-              // {
-                n = "list-workspaces --monitor all --empty no | workspace --wrap-around --stdin next";
-                p = "list-workspaces --monitor all --empty no | workspace --wrap-around --stdin prev";
-              }
-              // {
-                b = "list-workspaces --monitor all | workspace --wrap-around --stdin prev";
-                f = "list-workspaces --monitor all | workspace --wrap-around --stdin next";
-              }
-              // {
-                "0" = "balance-sizes";
-                equal = "resize smart +50";
-                minus = "resize smart -50";
-              }
-              // {
-                leftSquareBracket = "focus-monitor --wrap-around prev";
-                rightSquareBracket = "focus-monitor --wrap-around next";
-              }
-              // {
-                backslash = "move-workspace-to-monitor --wrap-around next";
-                e = "layout accordion horizontal vertical";
-                m = "move-node-to-monitor --wrap-around --focus-follows-window next";
-                o = "focus-back-and-forth || workspace-back-and-forth";
-                q = "mode workspace";
-                r = "layout tiles horizontal vertical";
-                semicolon = "exec-and-forget ghostty";
-                space = "fullscreen";
-                t = "exec-and-forget ghostty --title=tuxedo --env=TODO_DIR=$HOME/todo -e tuxedo";
-                u = "layout floating tiling";
-                z = "workspace-back-and-forth";
-              })
+            lib.mapAttrs' (key: shortcut:
+              lib.nameValuePair (reserved.${key}.aerospace or key) shortcut.run)
+            mainShortcuts
+            # Karabiner sends these for Tab + thumb + hjkl.
+            // lib.concatMapAttrs (name: action:
+              lib.mapAttrs' (key: spareKey:
+                lib.nameValuePair spareKey windowShortcuts.${name}.${directions.${key}}.run)
+              action.aerospace)
+            actions
             |> lib.mapAttrs' (name: value: {
               name = "ctrl-alt-cmd-shift-${name}";
               inherit value;
@@ -171,7 +337,13 @@
               |> lib.map (name: {
                 "if" = "test %{app-bundle-id} = ${name}";
                 run = ["layout floating"];
-              }));
+              }))
+            ++ [
+              {
+                "if" = "test %{window-title} = aerospace-keys";
+                run = ["layout floating"];
+              }
+            ];
           workspace-to-monitor-force-assignment = {
             "1" = "main";
             "9" = "secondary";

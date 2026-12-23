@@ -6,6 +6,15 @@ let
 in {
   directions = keys "left" "down" "up" "right";
 
+  # macOS keeps Hyper + / for system diagnostics, and AeroSpace never sees it.
+  # Karabiner sends these keys instead.
+  reserved = {
+    slash = {
+      aerospace = "keypad9";
+      karabiner = "keypad_9";
+    };
+  };
+
   actions = {
     move = {
       cmd = true;

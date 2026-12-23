@@ -10,7 +10,7 @@
 
       # Tab held is Hyper. The left thumb then picks what hjkl does; see
       # docs/superpowers/specs/2026-12-23-aerospace-thumb-layer-design.md.
-      inherit (import ./_window-actions.nix) actions;
+      inherit (import ./_window-actions.nix) actions reserved;
 
       setVar = name: value: {set_variable = {inherit name value;};};
       whenVar = name: on: {
@@ -88,19 +88,20 @@
         (rule [(whenVar "hyper_held" false)] [{key_code = key;}])
       ];
 
-      directionRules = action:
-        lib.mapAttrsToList (key: spareKey: {
-          type = "basic";
-          from = from key;
-          conditions = [(whenVar "hyper_held" true)] ++ whenThumbs action;
-          to = [
-            {
-              key_code = spareKey;
-              modifiers = ["left_command" "left_control" "left_option" "left_shift"];
-            }
-          ];
-        })
-        action.karabiner;
+      # With Tab held, send Hyper + a spare key in place of the key pressed.
+      spareKeyRule = conditions: key: spareKey: {
+        type = "basic";
+        from = from key;
+        conditions = [(whenVar "hyper_held" true)] ++ conditions;
+        to = [
+          {
+            key_code = spareKey;
+            modifiers = ["left_command" "left_control" "left_option" "left_shift"];
+          }
+        ];
+      };
+
+      directionRules = action: lib.mapAttrsToList (spareKeyRule (whenThumbs action)) action.karabiner;
     in {
       # Karabiner can miss a switch rewriting its config, and keeps running the
       # old rules. Restart its user server, which reloads the config, but only
@@ -186,6 +187,10 @@
                       hint = hintFor false true;
                     }
                     ++ lib.concatMap directionRules (lib.attrValues actions);
+                }
+                {
+                  description = "Tab + /: search AeroSpace shortcuts (macOS reserves Hyper + /)";
+                  manipulators = lib.mapAttrsToList (key: spare: spareKeyRule [] key spare.karabiner) reserved;
                 }
                 {
                   description = "Change caps_lock to left_control if pressed with other keys, change caps_lock to escape if pressed alone.";
